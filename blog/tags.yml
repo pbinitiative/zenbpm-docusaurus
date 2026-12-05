@@ -1,0 +1,27 @@
+# Tags a blog post can use. Add a tag here before using it in a post:
+#   tags: [release, bpmn]
+# A post that uses a tag missing from this file fails the build.
+
+announcement:
+  label: Announcement
+  description: News about ZenBPM and the Process Builders Initiative
+
+release:
+  label: Release
+  description: What is new in each ZenBPM release
+
+bpmn:
+  label: BPMN
+  description: Modeling and running BPMN processes with ZenBPM
+
+dmn:
+  label: DMN
+  description: Decision tables and DMN in ZenBPM
+
+tutorial:
+  label: Tutorial
+  description: Step-by-step guides to building with ZenBPM
+
+operations:
+  label: Operations
+  description: Running ZenBPM in production

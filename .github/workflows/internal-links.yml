@@ -3,6 +3,7 @@ name: Internal links
 on:
   pull_request:
     paths:
+      - 'blog/**'
       - 'docs/**'
       - 'openapi/**'
       - 'proto/**'
@@ -19,6 +20,7 @@ on:
     branches:
       - main
     paths:
+      - 'blog/**'
       - 'docs/**'
       - 'openapi/**'
       - 'proto/**'
