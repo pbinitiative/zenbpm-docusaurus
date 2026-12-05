@@ -7,6 +7,9 @@ const currentDocsLinkCheck = process.env.CURRENT_DOCS_LINK_CHECK === 'true';
 
 const versionId = (v) => v.replace(/\./g, '_');
 
+const blogDescription =
+  'Release highlights, deep dives and practical guides for ZenBPM, the open-source BPMN and DMN engine.';
+
 const redocSpecs = [
   {
     spec: 'openapi/redocusaurus/api.yaml',
@@ -64,7 +67,24 @@ module.exports = {
             return filterItems(sidebarItems);
           },
         },
-        blog: false,
+        blog: {
+          blogTitle: 'ZenBPM blog',
+          blogDescription,
+          blogSidebarTitle: 'Recent posts',
+          blogSidebarCount: 10,
+          showReadingTime: true,
+          // Authors and tags must be listed in blog/authors.yml and blog/tags.yml,
+          // so a typo fails the build instead of creating a stray author or tag page.
+          onInlineAuthors: 'throw',
+          onInlineTags: 'throw',
+          onUntruncatedBlogPosts: 'warn',
+          feedOptions: {
+            type: ['rss', 'atom'],
+            title: 'ZenBPM blog',
+            description: blogDescription,
+            xslt: true,
+          },
+        },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -92,6 +112,11 @@ module.exports = {
     navbar: {
       title: 'ZenBPM Documentation',
       items: [
+        {
+          to: '/blog',
+          label: 'Blog',
+          position: 'left',
+        },
         {
           type: 'docsVersionDropdown',
           position: 'right',
