@@ -1,0 +1,8 @@
+# Blog authors. Add yourself here once, then use your key in a post's front matter.
+# A post that names an author missing from this file fails the build.
+
+zenbpm-team:
+  name: ZenBPM team
+  title: Process Builders Initiative
+  url: https://github.com/pbinitiative/zenbpm
+  image_url: https://github.com/pbinitiative.png
