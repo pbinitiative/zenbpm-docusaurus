@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="rss.xsl"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    <channel>
+        <title>ZenBPM blog</title>
+        <link>https://zenbpm.pbinitiative.org/blog</link>
+        <description>Release highlights, deep dives and practical guides for ZenBPM, the open-source BPMN and DMN engine.</description>
+        <lastBuildDate>Thu, 12 Nov 2026 00:00:00 GMT</lastBuildDate>
+        <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+        <generator>https://github.com/jpmonette/feed</generator>
+        <language>en</language>
+        <item>
+            <title><![CDATA[ZenBPM 1.10]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-10</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-10</guid>
+            <pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.10 runs BPMN manual tasks, so models that contain them now deploy as they are. It also refuses multi-instance completion conditions that earlier versions silently ignored, and gives a final answer when a request points at a partition that doesn't exist.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.10 runs BPMN manual tasks, so models that contain them now deploy as they are. It also refuses multi-instance completion conditions that earlier versions silently ignored, and gives a final answer when a request points at a partition that doesn't exist.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="manual-tasks">Manual tasks<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-10#manual-tasks" class="hash-link" aria-label="Direct link to Manual tasks" title="Direct link to Manual tasks">​</a></h2>
+<p>Until now, ZenBPM refused to deploy any model with a manual task, so diagrams drawn by analysts or in other modeling tools had to be changed first. From 1.10 they deploy as they are.</p>
+<p>A manual task runs as a pass-through activity: it completes as soon as a token arrives, without creating a job or a user task, and it is recorded in the process instance history. Input and output mappings work, and so do sequential and parallel multi-instance markers.</p>
+<p>Because a manual task never waits, <strong>boundary events attached to it don't fire</strong>. A timer meant to escalate after two days, for example, does nothing. The exception is a multi-instance manual task, where timer and message boundary events stay active until all iterations are done, which matters if an iteration fails. Error boundary events never fire: a mapping that fails fails the task instead of throwing a BPMN error.</p>
+<p>If the process has to wait until someone confirms the work, use a user task instead. The <a href="https://zenbpm.pbinitiative.org/reference/bpmn/supported-elements/activities/tasks/manual-task">manual task reference</a> has the details.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-change-multi-instance-completion-conditions">Breaking change: multi-instance completion conditions<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-10#breaking-change-multi-instance-completion-conditions" class="hash-link" aria-label="Direct link to Breaking change: multi-instance completion conditions" title="Direct link to Breaking change: multi-instance completion conditions">​</a></h2>
+<p>ZenBPM doesn't support <code>completionCondition</code> on multi-instance activities. Earlier versions accepted it and ignored it. From 1.10, deploying a model with a non-empty completion condition returns <code>400 Bad Request</code>, and so does redeploying a model that is already stored. Definitions that are already deployed keep running every iteration, as before.</p>
+<ul>
+<li><strong>Check your deployment pipeline.</strong> One that redeploys every model on each release fails until the condition is removed. An empty <code>&lt;bpmn:completionCondition/&gt;</code> element is still accepted.</li>
+<li><strong>To stop iterations early</strong>, attach an interrupting boundary event to the multi-instance activity, for example a message your application sends once enough iterations are done. It cancels the remaining iterations. See <a href="https://zenbpm.pbinitiative.org/reference/bpmn/supported-elements/activities/activity-multi-instance">multi-instance activities</a>.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-10#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li><strong>Final errors for keys of missing partitions.</strong> Every job and instance key encodes its partition. Before 1.10, a key pointing at a partition the cluster doesn't have got a retryable error, a <code>502</code> over REST, so clients could retry it forever. Once the cluster has formed its partitions, the answer is now final: over gRPC, <code>JOB_NOT_FOUND</code> when completing or failing a job and <code>LOCK_NOT_HELD</code> when extending a lock; over REST, <code>404</code> or an empty list. Workers shouldn't retry these.</li>
+<li><strong>DMN schema in the OpenAPI spec.</strong> <code>decisionOutput</code> accepts any JSON value, including <code>null</code>, and <code>inputValue</code> and <code>outputValue</code> allow <code>null</code>. If you generate a client from the spec, regenerate it.</li>
+<li><strong>Change data capture</strong> was adapted to the updated rqlite. Table filtering and <code>row_ids_only</code> delivery still hold across partition restarts, and SQL errors and affected-row counts are now reported correctly.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-10#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.10 brings no new configuration options and no storage migrations. The UI was released alongside it:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.10.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.10.0</span><br></span></code></pre></div></div>
+<p>Building ZenBPM from source now needs Go 1.27.3 or later. New to ZenBPM? Start with <a href="https://zenbpm.pbinitiative.org/category/getting-started">Getting Started</a>. All code changes since 1.9 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.9.0...v1.10.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.9]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-9</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-9</guid>
+            <pubDate>Wed, 14 Oct 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.9 is about failures: jobs retry with backoff before they raise an incident, workers hold jobs under a lock they can extend, and interrupted process instances recover on their own. It also adds task headers and keeps deployments consistent across the cluster.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.9 is about failures: jobs retry with backoff before they raise an incident, workers hold jobs under a lock they can extend, and interrupted process instances recover on their own. It also adds task headers and keeps deployments consistent across the cluster.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="retries-with-backoff">Retries with backoff<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#retries-with-backoff" class="hash-link" aria-label="Direct link to Retries with backoff" title="Direct link to Retries with backoff">​</a></h2>
+<p>Set retries and backoff on the task:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token tag punctuation" style="color:rgb(199, 146, 234)">&lt;</span><span class="token tag namespace" style="color:rgb(178, 204, 214)">zenbpm:</span><span class="token tag" style="color:rgb(255, 85, 114)">taskDefinition</span><span class="token tag" style="color:rgb(255, 85, 114)"> </span><span class="token tag attr-name" style="color:rgb(255, 203, 107)">type</span><span class="token tag attr-value punctuation attr-equals" style="color:rgb(199, 146, 234)">=</span><span class="token tag attr-value punctuation" style="color:rgb(199, 146, 234)">"</span><span class="token tag attr-value" style="color:rgb(255, 85, 114)">charge-card</span><span class="token tag attr-value punctuation" style="color:rgb(199, 146, 234)">"</span><span class="token tag" style="color:rgb(255, 85, 114)"> </span><span class="token tag attr-name" style="color:rgb(255, 203, 107)">retries</span><span class="token tag attr-value punctuation attr-equals" style="color:rgb(199, 146, 234)">=</span><span class="token tag attr-value punctuation" style="color:rgb(199, 146, 234)">"</span><span class="token tag attr-value" style="color:rgb(255, 85, 114)">3</span><span class="token tag attr-value punctuation" style="color:rgb(199, 146, 234)">"</span><span class="token tag" style="color:rgb(255, 85, 114)"> </span><span class="token tag attr-name" style="color:rgb(255, 203, 107)">retryBackoff</span><span class="token tag attr-value punctuation attr-equals" style="color:rgb(199, 146, 234)">=</span><span class="token tag attr-value punctuation" style="color:rgb(199, 146, 234)">"</span><span class="token tag attr-value" style="color:rgb(255, 85, 114)">PT10S,PT1M</span><span class="token tag attr-value punctuation" style="color:rgb(199, 146, 234)">"</span><span class="token tag" style="color:rgb(255, 85, 114)"> </span><span class="token tag punctuation" style="color:rgb(199, 146, 234)">/&gt;</span><br></span></code></pre></div></div>
+<p>A failure without an error code spends one attempt. The job is handed out again after the backoff, and an incident is raised only when no attempts are left. Both settings accept FEEL expressions, and a worker can override them when it reports a failure, over REST, gRPC or the Go client's <code>WorkerError</code>.</p>
+<p><code>POST /v1/jobs/{jobKey}/retries</code> gives a job new attempts, <code>GET /v1/jobs/{jobKey}/failures</code> shows its failure history, and resolving an incident can set new retries. The default is still one attempt, so nothing changes until you configure retries.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="job-locks">Job locks<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#job-locks" class="hash-link" aria-label="Direct link to Job locks" title="Direct link to Job locks">​</a></h2>
+<p>A delivered job is locked for its worker. Workers set <code>lock_duration_ms</code> and <code>max_active_jobs</code> per job type, see the lock deadline with each job, and can extend the lock over gRPC or with <code>POST /v1/jobs/{jobKey}/extend-lock</code>. When a lock runs out, the job can go to another worker. Server defaults and caps live in the new <code>jobManager</code> configuration section.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="task-headers">Task headers<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#task-headers" class="hash-link" aria-label="Direct link to Task headers" title="Direct link to Task headers">​</a></h2>
+<p>Static key-value headers on a task reach the worker with every job, over REST, gRPC and inline handlers. They suit settings that belong to the model rather than to an instance, such as a URL. Both <code>zenbpm:taskHeaders</code> and <code>zeebe:taskHeaders</code> work.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="self-healing-instances">Self-healing instances<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#self-healing-instances" class="hash-link" aria-label="Direct link to Self-healing instances" title="Direct link to Self-healing instances">​</a></h2>
+<p>If execution is interrupted, for example by a crash, tokens left in the <code>Running</code> state are recovered automatically: at startup, by periodic scans and by targeted wakeups, with backoff after technical failures. Intervals, batch sizes and grace periods are configurable, and new metrics show retries and recoveries.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="consistent-deployments-across-the-cluster">Consistent deployments across the cluster<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#consistent-deployments-across-the-cluster" class="hash-link" aria-label="Direct link to Consistent deployments across the cluster" title="Direct link to Consistent deployments across the cluster">​</a></h2>
+<p>Definition keys and version numbers are now allocated cluster-wide, so concurrent deployments get the same identity on every partition.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-changes">Breaking changes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#breaking-changes" class="hash-link" aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes">​</a></h2>
+<ul>
+<li><strong>Retries are enforced.</strong> <code>retries</code> and <code>retryBackoff</code> in models now take effect. A technical failure can leave a job active until its next attempt, and failure variables from intermediate attempts are discarded. Invalid literal settings are refused at deployment.</li>
+<li><strong>Active-job limit per job type.</strong> The limit now counts per client and job type, with a default of 10 for each type. A worker subscribed to several types can get more jobs at once, so set <code>max_active_jobs</code> per subscription.</li>
+<li><strong>Job state errors.</strong> Completing a terminated or failed job, or failing a job that no longer waits for a worker, returns <code>409</code>. Completing an already completed job succeeds.</li>
+<li><strong>Upgrade every node before you deploy.</strong> Cluster-wide allocation starts once every node supports it, and deployments are refused until then. After that, older versions can't join the cluster, and downgrading a node while keeping its data isn't supported.</li>
+<li><strong>Failed deployments reserve their version tag.</strong> Retry with the same content, or use a new tag for changed content.</li>
+<li><strong>Go API.</strong> <code>Engine.JobFailByKey</code> takes retry, backoff and delivery-token arguments (pass <code>nil</code> for the defaults), and the generated <code>ResolveIncident</code> methods need a request body (pass an empty <code>ResolveIncidentJSONRequestBody</code>). Custom storage implementations must implement the new job and recovery methods.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>Filtering jobs by state works: <code>terminated</code> returns terminated jobs, and <code>failed</code> is accepted.</li>
+<li>Completing a job twice succeeds and can resume execution that got stranded, without applying the completion twice.</li>
+<li>Concurrent changes to a job no longer overwrite each other.</li>
+<li>Repeated failure reports for the same delivery count once, and reports from an older delivery can't affect the current one.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-9#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.9 adds three storage migrations, for job headers, job retries and an index, which the engine applies automatically when it starts. New settings: <code>jobManager</code> for lock defaults and caps, <code>jobs</code> for default retries and backoff, and the recovery settings. Building from source needs Go 1.26.7 or later.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.9.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.9.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.8 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.8.0...v1.9.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.8]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-8</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-8</guid>
+            <pubDate>Mon, 14 Sep 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.8 can back up and restore a whole cluster while it runs, protects process instances from endless loops, and lets call activities pin the version of the process they call. It also changes how models are uploaded, so check your deployment scripts before you upgrade.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.8 can back up and restore a whole cluster while it runs, protects process instances from endless loops, and lets call activities pin the version of the process they call. It also changes how models are uploaded, so check your deployment scripts before you upgrade.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="cluster-backup-and-restore">Cluster backup and restore<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#cluster-backup-and-restore" class="hash-link" aria-label="Direct link to Cluster backup and restore" title="Direct link to Cluster backup and restore">​</a></h2>
+<p><code>GET /system/v1/cluster/backup</code> works on any node. It streams a point-in-time snapshot of every partition as one tar archive, without external storage and without stopping traffic. <code>POST /system/v1/cluster/restore</code> on the cluster leader restores a backup onto an empty cluster, or over an existing one with <code>?force=true</code>.</p>
+<p>While a restore runs, the cluster rejects writes, so application traffic can't race with it. Each restore is tracked as an operation that you can follow through <code>/system/status</code> and abort. Workers that still hold job keys from before the restore get <code>404</code> when they complete or fail those jobs. See <a href="https://zenbpm.pbinitiative.org/reference/cluster">cluster</a> for the details.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="loop-protection">Loop protection<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#loop-protection" class="hash-link" aria-label="Direct link to Loop protection" title="Direct link to Loop protection">​</a></h2>
+<p>Two new limits stop process instances that would otherwise run forever:</p>
+<ul>
+<li><code>maxProcessInstanceNestingDepth</code> (default 100) limits how deep call activities, subprocesses and multi-instance bodies can nest.</li>
+<li><code>maxProcessInstanceFlowNodeCount</code> (default 10000) limits how many flow nodes one instance can execute.</li>
+</ul>
+<p>Reaching a limit stops the instance with an incident that describes the potential loop. Resolving a flow-node-count incident resets the counter.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="call-activities-pick-a-version">Call activities pick a version<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#call-activities-pick-a-version" class="hash-link" aria-label="Direct link to Call activities pick a version" title="Direct link to Call activities pick a version">​</a></h2>
+<p><code>zenbpm:calledElement</code> now accepts an exact <code>version</code>, or <code>bindingType="versionTag"</code> with a <code>versionTag</code>, besides the default, the latest version. See <a href="https://zenbpm.pbinitiative.org/reference/bpmn/supported-elements/activities/call-activity">call activities</a>.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="also-new">Also new<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#also-new" class="hash-link" aria-label="Direct link to Also new" title="Direct link to Also new">​</a></h2>
+<ul>
+<li><strong>User task job types.</strong> <code>zenbpm:taskDefinition type="..."</code> on a user task sets its job type, so workers can pick user tasks by type. The default stays <code>user-task-type</code>.</li>
+<li><strong>Output mappings on start events.</strong> None and timer start events can set initial process variables, and message start events can map values from the message.</li>
+<li><strong>Formatting doesn't create versions.</strong> Redeploying a BPMN or DMN file whose only changes are formatting no longer creates a new version.</li>
+<li><strong>Faster FEEL.</strong> Compiled FEEL expressions are reused.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-changes">Breaking changes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#breaking-changes" class="hash-link" aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes">​</a></h2>
+<ul>
+<li><strong>Upload models as the request body.</strong> Deployments send the file itself with <code>Content-Type: application/octet-stream</code>. Multipart uploads to <code>POST /v1/process-definitions</code> and <code>application/xml</code> uploads to <code>POST /v1/dmn-resource-definitions</code> now return <code>415</code>. With curl, replace <code>-F "resource=@process.bpmn"</code> with <code>-H "Content-Type: application/octet-stream" --data-binary @process.bpmn</code>.</li>
+<li><strong>Go client.</strong> <code>CreateProcessDefinitionMultipartBody</code> and <code>CreateProcessDefinitionMultipartRequestBody</code> are gone. Use <code>CreateProcessDefinitionWithBodyWithResponse</code> or <code>CreateDmnResourceDefinitionWithBodyWithResponse</code>.</li>
+<li><strong>Loop limits are on by default.</strong> Instances that legitimately run more than 10000 flow nodes or nest deeper than 100 levels now raise an incident. Raise the limits, or set 0 or less to turn a check off. Existing instances start counting from zero after the upgrade.</li>
+<li><strong>Formatting-only redeploys keep the version.</strong> If your pipeline expects every deployment to create a new version, change the model or its version tag.</li>
+<li><strong>Event subscription listings.</strong> Without a state filter they now return subscriptions in every state, not only active ones. Pass a state filter to keep the old behavior.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>DMN redeployment compares against the latest definition, so deploying A, then B, then A again creates a new version.</li>
+<li>User task assignment handles the legacy empty <code>&lt;nil&gt;</code> assignee.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-8#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.8 adds four storage migrations, for job element types, the nesting depth and flow node count of each instance, and unique process definition versions. The engine applies them automatically when it starts. New settings: the two loop limits, and the restore options under <code>cluster.restore.*</code>.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.8.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.8.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.7 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.7.0...v1.8.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.7]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-7</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-7</guid>
+            <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.7 speeds up the engine's busiest queries, validates DMN models at deployment, and adds error tracking with GlitchTip and change data capture for the storage layer.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.7 speeds up the engine's busiest queries, validates DMN models at deployment, and adds error tracking with GlitchTip and change data capture for the storage layer.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="faster-hot-paths">Faster hot paths<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-7#faster-hot-paths" class="hash-link" aria-label="Direct link to Faster hot paths" title="Direct link to Faster hot paths">​</a></h2>
+<p>New indexes cover the most frequent queries. They are pinned with <code>INDEXED BY</code>, so an index added later can't take their place, and token execution now looks up BPMN elements through an index.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="dmn-validation-at-deployment">DMN validation at deployment<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-7#dmn-validation-at-deployment" class="hash-link" aria-label="Direct link to DMN validation at deployment" title="Direct link to DMN validation at deployment">​</a></h2>
+<p>DMN definitions are now validated when you deploy them, so mistakes are caught before any process evaluates the decision.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="error-tracking-and-change-data-capture">Error tracking and change data capture<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-7#error-tracking-and-change-data-capture" class="hash-link" aria-label="Direct link to Error tracking and change data capture" title="Direct link to Error tracking and change data capture">​</a></h2>
+<ul>
+<li><strong>Error tracking.</strong> ZenBPM can report errors to GlitchTip or another Sentry-compatible service. It is configured with environment variables and stays off until you set a DSN.</li>
+<li><strong>Change data capture (CDC).</strong> Changes in the rqlite partitions can be streamed to an HTTP endpoint or to stdout. It is off by default. See <a href="https://zenbpm.pbinitiative.org/reference/configuration">configuration</a>.</li>
+</ul>
+<p>Creating a process instance now also returns its active element instances, so you see straight away where it waits.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-change-partition-counts">Breaking change: partition counts<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-7#breaking-change-partition-counts" class="hash-link" aria-label="Direct link to Breaking change: partition counts" title="Direct link to Breaking change: partition counts">​</a></h2>
+<p>Each partition in a REST list response now reports <code>totalCount</code>, the number of items in that partition. Clients that read a per-partition <code>count</code> should switch to <code>totalCount</code>.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-7#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>Race conditions, capacity tracking and round-robin selection in the job distributor are fixed, so jobs are spread across workers as intended.</li>
+<li>Cancelling a process instance propagates errors and selects tokens correctly.</li>
+<li>Nested subprocess instances are found correctly.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-7#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.7 adds one storage migration with the new indexes, which the engine applies automatically when it starts. Error tracking and change data capture are new, optional settings.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.7.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.7.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.6 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.6.0...v1.7.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.6]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-6</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-6</guid>
+            <pubDate>Thu, 13 Aug 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.6 is about running in production: ready-made Grafana monitoring on top of OpenTelemetry, request validation against the API specification, and build information you can query. Call activities can now set the business key of the instance they start.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.6 is about running in production: ready-made Grafana monitoring on top of OpenTelemetry, request validation against the API specification, and build information you can query. Call activities can now set the business key of the instance they start.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="monitoring">Monitoring<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-6#monitoring" class="hash-link" aria-label="Direct link to Monitoring" title="Direct link to Monitoring">​</a></h2>
+<p>Grafana dashboards, graphs and alerting now come ready to use on top of ZenBPM's OpenTelemetry metrics. See <a href="https://zenbpm.pbinitiative.org/reference/observability">observability</a> for the setup.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="business-keys-for-called-processes">Business keys for called processes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-6#business-keys-for-called-processes" class="hash-link" aria-label="Direct link to Business keys for called processes" title="Direct link to Business keys for called processes">​</a></h2>
+<p>A call activity can now set the business key of the process instance it starts, from an expression. Without one, the called instance inherits the business key of its parent.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="build-information">Build information<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-6#build-information" class="hash-link" aria-label="Direct link to Build information" title="Direct link to Build information">​</a></h2>
+<p>The version and commit of the running engine now appear in <code>/system/status</code>, so you can check what is deployed where.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-change-requests-are-validated">Breaking change: requests are validated<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-6#breaking-change-requests-are-validated" class="hash-link" aria-label="Direct link to Breaking change: requests are validated" title="Direct link to Breaking change: requests are validated">​</a></h2>
+<p>Request bodies are now checked against the OpenAPI specification, and requests that don't match are rejected instead of processed. Test your clients against 1.6 before you upgrade, especially ones that send extra, missing or mistyped fields.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-6#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>The health endpoint no longer reports READY before the database is initialized, so load balancers and Kubernetes don't send traffic too early.</li>
+<li>Cancelling a timer also removes it from the timer manager.</li>
+<li>DRD input and decision mappings work when display names differ from identifiers.</li>
+<li>Flow elements complete correctly in history during boundary and error events, and multi-instance activities no longer create empty output keys.</li>
+<li>The history endpoint returns up to 1000 entries per page.</li>
+<li>Development releases no longer get the <code>latest</code> Docker tag.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-6#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.6 has no storage migrations. Two new settings: <code>maxRequestBodyBytes</code> limits request bodies on <code>/v1</code> endpoints to 10 MiB by default, and larger requests get <code>413</code>. <code>samplerRatio</code> sets the share of traces that are sampled. Releases are built with Go 1.26.5.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.6.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.6.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.5 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.5.0...v1.6.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.5]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-5</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-5</guid>
+            <pubDate>Tue, 28 Jul 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.5 adds error start events in event subprocesses and makes worker connections reconnect on their own. History gets completion times and element types, and resolving an incident now re-evaluates input variables.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.5 adds error start events in event subprocesses and makes worker connections reconnect on their own. History gets completion times and element types, and resolving an incident now re-evaluates input variables.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="error-event-subprocesses">Error event subprocesses<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-5#error-event-subprocesses" class="hash-link" aria-label="Direct link to Error event subprocesses" title="Direct link to Error event subprocesses">​</a></h2>
+<p>An event subprocess can now start with an error start event. It catches a BPMN error thrown in its scope, so one error path can cover several tasks.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="workers-reconnect-automatically">Workers reconnect automatically<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-5#workers-reconnect-automatically" class="hash-link" aria-label="Direct link to Workers reconnect automatically" title="Direct link to Workers reconnect automatically">​</a></h2>
+<p>gRPC worker streams now reconnect by themselves when the connection drops, so a worker gets through an engine restart or a network interruption without being restarted itself.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="better-history-and-incident-handling">Better history and incident handling<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-5#better-history-and-incident-handling" class="hash-link" aria-label="Direct link to Better history and incident handling" title="Direct link to Better history and incident handling">​</a></h2>
+<ul>
+<li>History entries now include <code>completedAt</code> and <code>elementType</code>, and the completion of flow elements is recorded correctly.</li>
+<li>Resolving an incident re-evaluates input variables, so a corrected variable is picked up when the step runs again.</li>
+<li>The jobs endpoint returns <code>elementInstanceKey</code>, process definition statistics include instance counts, and the process instance list includes incident counts.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-5#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>A deadlock when an already cancelled boundary timer fired is fixed.</li>
+<li>Child processes inherit the history time to live of their parent.</li>
+<li>A multi-instance activity no longer leaves a phantom active entry in history after its last iteration.</li>
+<li>Goroutine leaks are fixed.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-5#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.5 has no breaking changes. It adds five storage migrations, for completion times in history, three indexes on process instances and a new column on message subscriptions, and the engine applies them automatically when it starts. Two new settings control REST request logging: <code>logMode</code> (<code>errors</code>, <code>all</code> or <code>off</code>; by default only failed requests are logged) and <code>logBody</code>.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.5.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.5.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.4 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.4.0...v1.5.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.4]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-4</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-4</guid>
+            <pubDate>Fri, 03 Jul 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.4 adds receive tasks, gives ZenBPM its own BPMN extension namespace, and splits job variables into input and output. Two changes need attention when you upgrade: the new job fields and the stricter check at deployment.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.4 adds receive tasks, gives ZenBPM its own BPMN extension namespace, and splits job variables into input and output. Two changes need attention when you upgrade: the new job fields and the stricter check at deployment.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="receive-tasks">Receive tasks<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-4#receive-tasks" class="hash-link" aria-label="Direct link to Receive tasks" title="Direct link to Receive tasks">​</a></h2>
+<p>A receive task waits for a message, like an intermediate message catch event, but it is modelled as a task, so a step that waits for an answer looks like the other steps in the diagram.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="the-zenbpm-namespace">The zenbpm namespace<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-4#the-zenbpm-namespace" class="hash-link" aria-label="Direct link to The zenbpm namespace" title="Direct link to The zenbpm namespace">​</a></h2>
+<p>Models now use the <code>zenbpm:</code> prefix for extensions such as <code>zenbpm:taskDefinition</code> and <code>zenbpm:ioMapping</code>, and the modeler writes it. Models with the old <code>zeebe:</code> prefix still deploy, so existing models keep working.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-changes">Breaking changes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-4#breaking-changes" class="hash-link" aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes">​</a></h2>
+<ul>
+<li><strong>Input and output variables on jobs.</strong> A job now has <code>inputVariables</code>, set when it is created, and <code>outputVariables</code>, set when it completes or fails, instead of one <code>variables</code> field. This applies to both REST and gRPC. Update workers and clients that read <code>variables</code>.</li>
+<li><strong>Unsupported elements are refused at deployment.</strong> A model that contains an element ZenBPM doesn't support now fails to deploy with <code>400</code>. If your models use less common BPMN elements, check the <a href="https://zenbpm.pbinitiative.org/reference/bpmn/supported-elements">supported elements</a> before you upgrade.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-4#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>Message and timer intermediate events appear in history.</li>
+<li>Parallel gateway joins handle repeated activations correctly.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-4#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.4 adds three storage migrations, for job input and output variables, unique message subscriptions per definition, and the start element of a process instance. The engine applies them automatically when it starts. There are no configuration changes. The Go toolchain moved to 1.26.4, which fixes security vulnerabilities in the Docker image.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.4.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.4.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.3 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.3.0...v1.4.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.3]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-3</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-3</guid>
+            <pubDate>Wed, 10 Jun 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.3 adds message start events and repeating timer start events, and new endpoints show which messages, timers and errors a process instance is waiting for. Storage moves to rqlite 10.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.3 adds message start events and repeating timer start events, and new endpoints show which messages, timers and errors a process instance is waiting for. Storage moves to rqlite 10.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="message-start-events">Message start events<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-3#message-start-events" class="hash-link" aria-label="Direct link to Message start events" title="Direct link to Message start events">​</a></h2>
+<p>A process can now start when a message arrives, and so can an event subprocess. If the correlation key of a subprocess message start event can't be evaluated, the instance raises an incident.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="repeating-timer-start-events">Repeating timer start events<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-3#repeating-timer-start-events" class="hash-link" aria-label="Direct link to Repeating timer start events" title="Direct link to Repeating timer start events">​</a></h2>
+<p>Timer start events now accept <code>timeCycle</code>, a cron-based schedule, so a process can start every day at midnight, for example.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="subscriptions-in-the-rest-api">Subscriptions in the REST API<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-3#subscriptions-in-the-rest-api" class="hash-link" aria-label="Direct link to Subscriptions in the REST API" title="Direct link to Subscriptions in the REST API">​</a></h2>
+<p>New endpoints list the message, timer and error subscriptions of a process instance:</p>
+<ul>
+<li><code>GET /v1/process-instances/{processInstanceKey}/event-subscriptions/messages</code></li>
+<li><code>GET /v1/process-instances/{processInstanceKey}/event-subscriptions/timers</code></li>
+<li><code>GET /v1/process-instances/{processInstanceKey}/event-subscriptions/errors</code></li>
+</ul>
+<p>When an instance seems stuck, they show what it is waiting for.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-changes">Breaking changes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-3#breaking-changes" class="hash-link" aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes">​</a></h2>
+<ul>
+<li><strong>OpenAPI schema rename.</strong> <code>ProcessInstancesListItem</code> is now <code>ProcessInstancesSimple</code> in the OpenAPI specification and the generated clients. Regenerate your clients and update code that uses the old name.</li>
+<li><strong>Go 1.26 to build from source.</strong> rqlite 10 needs it. The published Docker images are not affected.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-3#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>Redeploying content that matches an older version now creates a new process definition version.</li>
+<li>Multi-instance outputs keep the right order.</li>
+<li>Multiline entries in DMN tables are read as quoted FEEL strings.</li>
+<li>Error boundary transitions are recorded in history.</li>
+<li>The engine recovers from timer panics.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-3#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.3 moves storage to rqlite 10 and adds one storage migration for message subscriptions, which the engine applies automatically when it starts. There are no configuration changes, and the UI was released alongside:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.3.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.3.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.2 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.2.0...v1.3.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.2]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-2</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-2</guid>
+            <pubDate>Thu, 30 Apr 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.2 brings BPMN error handling: error end events, and error boundary events that also catch errors from failed jobs. It adds timer start events and makes process deployment idempotent.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.2 brings BPMN error handling: error end events, and error boundary events that also catch errors from failed jobs. It adds timer start events and makes process deployment idempotent.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="error-end-events-and-error-boundary-events">Error end events and error boundary events<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-2#error-end-events-and-error-boundary-events" class="hash-link" aria-label="Direct link to Error end events and error boundary events" title="Direct link to Error end events and error boundary events">​</a></h2>
+<p>An error end event throws a BPMN error, and an error boundary event catches it and moves the token to an error path. Error boundary events also catch jobs that a worker fails with an error code, so a worker can report a business error that the model handles, rather than an incident.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="timer-start-events">Timer start events<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-2#timer-start-events" class="hash-link" aria-label="Direct link to Timer start events" title="Direct link to Timer start events">​</a></h2>
+<p>A process can now start on a timer, at a set date or after a duration, and so can an interrupting or non-interrupting event subprocess. Repeating schedules (<code>timeCycle</code>) followed in 1.3.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-change-idempotent-deployment">Breaking change: idempotent deployment<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-2#breaking-change-idempotent-deployment" class="hash-link" aria-label="Direct link to Breaking change: idempotent deployment" title="Direct link to Breaking change: idempotent deployment">​</a></h2>
+<p>Deploying a process that hasn't changed now returns <code>200</code> with the existing definition instead of <code>409 Conflict</code>. If your pipeline treats <code>409</code> as "already deployed", accept <code>200</code> instead. A changed process still creates a new version.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="also-new">Also new<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-2#also-new" class="hash-link" aria-label="Direct link to Also new" title="Direct link to Also new">​</a></h2>
+<ul>
+<li>Search in process definitions and DMN resource definitions.</li>
+<li>Sorting of process instances by <code>bpmnProcessId</code>, and sorting of history.</li>
+<li>The REST and gRPC servers recover from panics and answer with a unified error response.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-2#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>An exclusive gateway now raises an incident when it evaluates an unknown value.</li>
+<li>A process no longer gets stuck after a non-interrupting boundary event fires.</li>
+<li>Variable mappings in multi-instance activities work correctly.</li>
+<li><code>GET /v1/process-instances</code> includes active element instances, and history no longer has duplicate rows.</li>
+<li>Deploying a second DMN with the same decision table id no longer causes a panic, and business rule task errors are reported instead of crashing the engine.</li>
+<li>A job keeps its assignee when it is loaded from storage.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-2#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.2 adds two storage migrations, a table for error subscriptions and nullable timer columns. The engine applies them automatically when it starts. There are no configuration changes, and the UI was released alongside:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.2.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.2.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.1 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.1.0...v1.2.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.1]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-1</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-1</guid>
+            <pubDate>Fri, 10 Apr 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.1 adds message end events and statistics endpoints, and standardizes errors across the REST API. It also fixes a long list of edge cases in subprocesses, loops and boundary events.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.1 adds message end events and statistics endpoints, and standardizes errors across the REST API. It also fixes a long list of edge cases in subprocesses, loops and boundary events.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="message-end-events">Message end events<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-1#message-end-events" class="hash-link" aria-label="Direct link to Message end events" title="Direct link to Message end events">​</a></h2>
+<p>A process can now end by sending a message, for example to another process or to an external system.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="statistics-and-multi-instance-in-the-api">Statistics and multi-instance in the API<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-1#statistics-and-multi-instance-in-the-api" class="hash-link" aria-label="Direct link to Statistics and multi-instance in the API" title="Direct link to Statistics and multi-instance in the API">​</a></h2>
+<ul>
+<li>New statistics endpoints for process instances and process definitions.</li>
+<li>Multi-instance activities show up in the REST API, and element statistics take them into account.</li>
+<li>Getting a process instance now returns its <code>parentProcessInstanceKey</code>.</li>
+<li>Queries across partitions run in parallel, which speeds up the instance and statistics endpoints.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-change-one-error-format-for-the-rest-api">Breaking change: one error format for the REST API<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-1#breaking-change-one-error-format-for-the-rest-api" class="hash-link" aria-label="Direct link to Breaking change: one error format for the REST API" title="Direct link to Breaking change: one error format for the REST API">​</a></h2>
+<p>REST endpoints now return errors in one format: a machine-readable <code>code</code>, such as <code>BAD_REQUEST</code> or <code>NOT_FOUND</code>, and a <code>message</code>. Update clients that parse error responses. Afterwards they can handle errors the same way for every endpoint.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-1#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>Starting a process no longer fails when a variable it expects isn't provided.</li>
+<li>Job completion and event correlation work inside subprocesses.</li>
+<li>Non-interrupting message boundary events, and boundary events and tasks inside loops, behave correctly.</li>
+<li>A variable shadowing bug in the variable context is fixed.</li>
+<li>The business key is kept when a process instance is saved.</li>
+<li>A failed storage migration now stops the engine from starting.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-1#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.1 includes a storage migration that removes a foreign key from decision instances. The engine applies it automatically when it starts. The UI has a matching 1.1 release:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.1.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.1.0</span><br></span></code></pre></div></div>
+<p>All code changes since 1.0 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.0.0...v1.1.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 1.0]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-0</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-0</guid>
+            <pubDate>Wed, 25 Feb 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.0 is the first stable release of the engine. It adds embedded subprocesses, multi-instance activities and terminate end events, and extends the REST API so the new ZenBPM UI can manage definitions, instances, decisions and incidents.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.0 is the first stable release of the engine. It adds embedded subprocesses, multi-instance activities and terminate end events, and extends the REST API so the new ZenBPM UI can manage definitions, instances, decisions and incidents.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="subprocesses-and-multi-instance-activities">Subprocesses and multi-instance activities<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-0#subprocesses-and-multi-instance-activities" class="hash-link" aria-label="Direct link to Subprocesses and multi-instance activities" title="Direct link to Subprocesses and multi-instance activities">​</a></h2>
+<p>Embedded subprocesses group part of a process into its own scope. Multi-instance activities run an activity once for each item in a collection, one after another or all in parallel. Terminate end events end the whole process instance at once.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="a-rest-api-for-day-to-day-operations">A REST API for day-to-day operations<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-0#a-rest-api-for-day-to-day-operations" class="hash-link" aria-label="Direct link to A REST API for day-to-day operations" title="Direct link to A REST API for day-to-day operations">​</a></h2>
+<p>The REST API grew to support the ZenBPM UI, which was released as 1.0 at the same time:</p>
+<ul>
+<li>process definitions, with statistics per definition</li>
+<li>process instances, with filtering and sorting, and their variables</li>
+<li>decision definitions, and decision instances with filtering, sorting and lookup by key</li>
+<li>incidents, and a reworked job API</li>
+</ul>
+<p>A running process instance can now be cancelled through the API, and a new endpoint returns activity counts for a process. The documentation now covers every supported BPMN element and the Go and Java clients.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-changes">Breaking changes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-0#breaking-changes" class="hash-link" aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes">​</a></h2>
+<ul>
+<li><strong>Decision instances.</strong> Responses no longer include <code>dmnResourceDefinitionId</code>, <code>dmnResourceDefinitionVersion</code>, <code>decisionRequirementsKey</code> and <code>decisionRequirementsId</code>, and lookups use <code>dmnResourceDefinitionId</code> instead of <code>decisionDefinitionId</code>. Update clients that read or filter decision instances.</li>
+<li><strong>gRPC field names.</strong> Protobuf field names changed from camel case to snake case. Regenerate gRPC clients from the 1.0 proto file.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-0#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>An instance that contains an unsupported business rule task no longer crashes the engine.</li>
+<li>Multi-instance execution and the versioning of processes and decision definitions were fixed.</li>
+<li>Locking of parent processes and several nil pointer errors in the engine were fixed.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-0#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.0 adds no new configuration options. The UI was released alongside it:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.0.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.0.0</span><br></span></code></pre></div></div>
+<p>New to ZenBPM? Start with <a href="https://zenbpm.pbinitiative.org/category/getting-started">Getting Started</a>. All code changes since 0.3.9 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v0.3.9...v1.0.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[ZenBPM 0.1 to 0.3.9]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-0-1-to-0-3-9</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-0-1-to-0-3-9</guid>
+            <pubDate>Mon, 22 Dec 2025 00:00:00 GMT</pubDate>
+            <description><![CDATA[Before 1.0, ZenBPM had three releases, from October to December 2025. They weren't meant for production yet, but they laid the groundwork: a BPMN and DMN engine written in Go, with clustering and durable storage on rqlite.]]></description>
+            <content:encoded><![CDATA[<p>Before 1.0, ZenBPM had three releases, from October to December 2025. They weren't meant for production yet, but they laid the groundwork: a BPMN and DMN engine written in Go, with clustering and durable storage on rqlite.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="01-the-first-engine">0.1: the first engine<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-0-1-to-0-3-9#01-the-first-engine" class="hash-link" aria-label="Direct link to 0.1: the first engine" title="Direct link to 0.1: the first engine">​</a></h2>
+<p>The first release executed the core of BPMN: start and end events, service tasks, user tasks (still run as service tasks), exclusive, inclusive, parallel and event-based gateways, intermediate catch and throw events, timers and call activities. It came with a first DMN engine for decision tables with FEEL.</p>
+<p>Clustering was there from the start: several nodes can form a ZenBPM cluster, the data is split into partitions, and everything is stored durably in rqlite, so a node can restart without losing data. The release also had REST and gRPC APIs, OpenTelemetry metrics and tracing, incidents and process instance history.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="02-workers-and-boundary-events">0.2: workers and boundary events<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-0-1-to-0-3-9#02-workers-and-boundary-events" class="hash-link" aria-label="Direct link to 0.2: workers and boundary events" title="Direct link to 0.2: workers and boundary events">​</a></h2>
+<ul>
+<li><strong>Boundary events</strong> on activities.</li>
+<li><strong>Decisions in processes</strong>: BPMN processes can evaluate DMN decisions.</li>
+<li><strong>A job manager</strong> that hands work to external workers, which complete or fail jobs over gRPC.</li>
+<li>Paginated REST endpoints, a ready-made Grafana and Prometheus setup, and binaries for Linux, macOS and Windows.</li>
+</ul>
+<p>0.2 also turned the REST API's 64-bit keys into strings. 0.3.9 reversed that.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="039-control-over-running-instances">0.3.9: control over running instances<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-0-1-to-0-3-9#039-control-over-running-instances" class="hash-link" aria-label="Direct link to 0.3.9: control over running instances" title="Direct link to 0.3.9: control over running instances">​</a></h2>
+<ul>
+<li><strong>New FEEL and JavaScript script runtimes</strong>, with a reworked DMN engine.</li>
+<li><strong>Process instance modification</strong>: change the tokens and variables of a running instance.</li>
+<li><strong>Start an instance at a chosen point</strong>, not only at its start event.</li>
+<li><strong>Business keys</strong> for process instances, and a <strong>time to live</strong> for instance data.</li>
+<li><strong>Docker images</strong> with every release.</li>
+</ul>
+<p>Breaking changes in 0.3.9: REST API keys are int64 numbers again, and <code>decisionDefinitionId</code> was renamed to <code>dmnResourceDefinitionId</code>.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="what-came-next">What came next<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-0-1-to-0-3-9#what-came-next" class="hash-link" aria-label="Direct link to What came next" title="Direct link to What came next">​</a></h2>
+<p>These releases were previews. <a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-0">ZenBPM 1.0</a> was the first stable version. All code changes from 0.1 to 0.3.9 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v0.1.0...v0.3.9" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
+        <item>
+            <title><![CDATA[Welcome to the ZenBPM blog]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/welcome</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/welcome</guid>
+            <pubDate>Fri, 05 Dec 2025 00:00:00 GMT</pubDate>
+            <description><![CDATA[The documentation explains how ZenBPM works. This blog is for everything around it: what changes from release to release, why the engine is built the way it is, and what it looks like to run real processes on it.]]></description>
+            <content:encoded><![CDATA[<p>The documentation explains how ZenBPM works. This blog is for everything around it: what changes from release to release, why the engine is built the way it is, and what it looks like to run real processes on it.</p>
+<p>Here is what to expect:</p>
+<ul>
+<li><strong>Release highlights</strong>: what is new in each version, and what it means for the processes you run.</li>
+<li><strong>Deep dives</strong>: how the engine handles jobs, decisions and failures under the hood.</li>
+<li><strong>Practical guides</strong>: example processes from banking and insurance, followed from model to execution.</li>
+</ul>
+<p>New to ZenBPM? Start with <a href="https://zenbpm.pbinitiative.org/category/getting-started">Getting Started</a>. The source code is on <a href="https://github.com/pbinitiative/zenbpm" target="_blank" rel="noopener noreferrer">GitHub</a>, and you can follow new posts through the <a href="https://zenbpm.pbinitiative.org/blog/rss.xml" target="_blank" rel="noopener noreferrer">RSS feed</a>.</p>]]></content:encoded>
+            <category>Announcement</category>
+        </item>
+    </channel>
+</rss>
