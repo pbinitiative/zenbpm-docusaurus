@@ -1,0 +1,24 @@
+# ZenBPM
+
+> ZenBPM is an open-source BPMN 2.0 and DMN engine written in Go. It runs as a server with REST and gRPC APIs, stores its state in rqlite, and is released under AGPL-3.0-or-later, with an enterprise license available.
+
+Workers pick up jobs over gRPC or REST, with retries, backoff and locks. Go and Java clients are available. Version 1.0 (February 2026) was the first stable release.
+
+## Docs
+- [Introduction](https://zenbpm.pbinitiative.org/): what ZenBPM is and how to run it
+- [Getting Started](https://zenbpm.pbinitiative.org/category/getting-started): run the engine, deploy a process, write a worker, orchestrate human tasks
+- [Supported BPMN elements](https://zenbpm.pbinitiative.org/reference/bpmn/supported-elements/): what the engine executes
+- [DMN](https://zenbpm.pbinitiative.org/reference/dmn/dmn-engine): decision evaluation
+- [Jobs](https://zenbpm.pbinitiative.org/reference/jobs): how workers receive, lock, complete and retry jobs
+- [Configuration](https://zenbpm.pbinitiative.org/reference/configuration): settings and environment variables
+- [Cluster](https://zenbpm.pbinitiative.org/reference/cluster): partitions, Raft, backup and restore
+- [Client libraries](https://zenbpm.pbinitiative.org/static/client-libraries): the Go and Java clients
+- [REST API](https://zenbpm.pbinitiative.org/openapi-api): OpenAPI reference
+
+## Releases
+- [Release notes](https://zenbpm.pbinitiative.org/blog/tags/release): what changed in each version
+
+## Source
+- [GitHub](https://github.com/pbinitiative/zenbpm)
+- [Java client](https://github.com/pbinitiative/zenbpm-java-client)
+- Docker image: ghcr.io/pbinitiative/zenbpm
