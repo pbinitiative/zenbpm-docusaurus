@@ -115,6 +115,8 @@ module.exports = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   themeConfig: {
+    // Link-preview image for LinkedIn, Slack, X and search results (1200×630).
+    image: 'img/zenbpm-social-card.png',
     navbar: {
       title: 'ZenBPM Documentation',
       items: [
