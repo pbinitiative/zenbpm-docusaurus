@@ -74,8 +74,8 @@ module.exports = {
         blog: {
           blogTitle: 'ZenBPM blog',
           blogDescription,
-          blogSidebarTitle: 'Recent posts',
-          blogSidebarCount: 10,
+          blogSidebarTitle: 'All posts',
+          blogSidebarCount: 'ALL',
           showReadingTime: true,
           // Authors and tags must be listed in blog/authors.yml and blog/tags.yml,
           // so a typo fails the build instead of creating a stray author or tag page.
