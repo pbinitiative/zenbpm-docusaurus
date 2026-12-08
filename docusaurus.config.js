@@ -32,6 +32,29 @@ module.exports = {
   onBrokenAnchors: currentDocsLinkCheck ? 'throw' : 'warn',
   onBrokenMarkdownLinks: currentDocsLinkCheck ? 'throw' : 'warn',
 
+  // Describes ZenBPM to search engines and AI tools as schema.org JSON-LD, on every page.
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: { type: 'application/ld+json' },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareSourceCode',
+        name: 'ZenBPM',
+        description: 'Open-source BPMN 2.0 and DMN engine written in Go, with REST and gRPC APIs.',
+        url: 'https://zenbpm.pbinitiative.org/',
+        codeRepository: 'https://github.com/pbinitiative/zenbpm',
+        programmingLanguage: 'Go',
+        license: 'https://spdx.org/licenses/AGPL-3.0-or-later.html',
+        author: {
+          '@type': 'Organization',
+          name: 'Process Builders Initiative',
+          url: 'https://pbinitiative.org/',
+        },
+      }),
+    },
+  ],
+
   presets: [
     [
       '@docusaurus/preset-classic',
