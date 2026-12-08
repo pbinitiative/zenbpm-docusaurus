@@ -24,7 +24,7 @@ const redocSpecs = [
 ];
 
 module.exports = {
-  title: 'Documentation',
+  title: 'ZenBPM',
   staticDirectories: ['openapi', 'proto', 'static'],
   url: process.env.SITE_URL || 'http://localhost:3000',
   baseUrl:  process.env.BASE_URL || '/',
@@ -72,7 +72,7 @@ module.exports = {
           },
         },
         blog: {
-          blogTitle: 'ZenBPM blog',
+          blogTitle: 'Blog',
           blogDescription,
           blogSidebarTitle: 'All posts',
           blogSidebarCount: 'ALL',
