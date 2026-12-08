@@ -44,9 +44,13 @@ module.exports = {
             : {
               lastVersion: versions[0] || 'current',
               versions: {
+                // Only the latest release is indexed. Older and unreleased versions stay
+                // online for readers, but carry noindex and drop out of the sitemap.
                 current: {
                   label: 'Next 🚧',
+                  noIndex: true,
                 },
+                ...Object.fromEntries(versions.slice(1).map((v) => [v, { noIndex: true }])),
               },
             }
           ),
@@ -91,6 +95,8 @@ module.exports = {
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
+          // API references of older versions duplicate the current one.
+          ignorePatterns: ['/openapi-api-v*'],
         },
       },
     ],
