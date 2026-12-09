@@ -58,7 +58,7 @@ What changes:
 - **Workers** move from Camunda's clients to the ZenBPM [Go or Java clients](/static/client-libraries), or call the REST or gRPC API directly. In Java, the Spring Boot starter provides a `@JobWorker` annotation.
 - **Connector tasks** need workers of your own.
 - **Camunda Forms** become forms in your own UI, and the work done in Tasklist moves to your application or the ZenBPM UI.
-- **Running instances** don't have to finish in Camunda 8 first. ZenBPM's REST API can start a new process instance at chosen elements, with its variables, and can modify a running instance, so you can recreate an in-flight instance at the step it had reached. Its history stays in Camunda 8 ([REST API](/openapi-api)).
+- **Running instances** don't have to finish in Camunda 8 first. ZenBPM's REST API can start a new process instance at chosen elements, with its variables, and can modify a running instance, so you can recreate an in-flight instance at the step it had reached. Its history stays in Camunda 8 ([REST API](/static/openapi)).
 
 Java applications built on [VanillaBP](https://www.vanillabp.io) with its Camunda 8 adapter can switch to the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki) and keep their business code. ZenBPM is a remote engine like Camunda 8, so VanillaBP's two-phase start and transaction outbox apply as they do for Camunda 8.
 

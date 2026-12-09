@@ -63,7 +63,7 @@ What carries over depends on where you come from. The pages on [Camunda 8](/comp
 | **Flowable** | BPMN diagrams, as far as ZenBPM supports their elements | Service tasks need a task definition in place of their `flowable:` settings. Java delegates become workers, UEL expressions become FEEL, and CMMN cases have no counterpart. |
 | **Temporal** | The code inside your activities, which can become worker code | The workflow itself is redrawn as a BPMN process. |
 
-You don't have to wait for the instances running in the old engine to finish. The REST API can start a new process instance at chosen elements, with its variables, and can modify a running instance by starting and terminating tokens and setting variables. With these you can recreate an in-flight instance at the step it had reached, while its history stays in the old engine ([REST API](/openapi-api)).
+You don't have to wait for the instances running in the old engine to finish. The REST API can start a new process instance at chosen elements, with its variables, and can modify a running instance by starting and terminating tokens and setting variables. With these you can recreate an in-flight instance at the step it had reached, while its history stays in the old engine ([REST API](/static/openapi)).
 
 For Java applications there is [VanillaBP](https://www.vanillabp.io), built on the idea that your business code should outlive your workflow engine. It is an independent process API for Spring Boot and Quarkus, with adapters for Camunda 7 and Camunda 8, and the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki) adds ZenBPM. An application built on VanillaBP keeps its business code when it moves to ZenBPM; its models change as the table above shows.
 

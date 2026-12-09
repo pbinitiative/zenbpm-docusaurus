@@ -1,9 +1,9 @@
 ---
-title: "Camunda 7 end of life: ZenBPM, Operaton and CIB seven"
+title: "ZenBPM vs. Camunda 7 and its forks (Operaton, CIB seven etc.)"
 description: Camunda 7 Community Edition reached its end of life in October 2025. How ZenBPM compares with the forks Operaton and CIB seven, and how to move a Camunda 7 application.
 ---
 
-# Camunda 7 end of life: ZenBPM, Operaton and CIB seven
+# ZenBPM vs. Camunda 7 and its forks (Operaton, CIB seven etc.)
 
 Camunda 7 Community Edition reached its end of life with release 7.24 on 14 October 2025: there are no further Community Edition releases or security patches. Camunda 7 Enterprise Edition stays supported until April 2030. Teams on the Community Edition can move to one of the open-source forks, Operaton or CIB seven, to Camunda 8, or to another engine such as ZenBPM. This page compares ZenBPM with the two forks and shows what moving a Camunda 7 application to ZenBPM involves. For Camunda 8, see [ZenBPM vs Camunda 8](/compare/camunda-8).
 
@@ -52,7 +52,7 @@ What changes:
 - **JUEL expressions** become FEEL.
 - **Transactions** change if your application embeds Camunda 7: ZenBPM runs as a separate server, so the engine no longer takes part in your database transactions.
 - **Task forms** move to your own UI. Monitoring and incident handling move from Cockpit to the ZenBPM UI and the REST API.
-- **Running instances** can be recreated in ZenBPM at the step they had reached. The REST API can start a new process instance at chosen elements, with its variables, and modify a running one. Their history stays in Camunda 7 ([REST API](/openapi-api)).
+- **Running instances** can be recreated in ZenBPM at the step they had reached. The REST API can start a new process instance at chosen elements, with its variables, and modify a running one. Their history stays in Camunda 7 ([REST API](/static/openapi)).
 
 ## Keep your business code with VanillaBP
 

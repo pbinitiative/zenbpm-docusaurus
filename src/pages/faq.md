@@ -76,7 +76,7 @@ They keep running on the version they started with. Deploying a changed diagram 
 
 ### How does my code connect to ZenBPM?
 
-Your code runs as job workers. When a process instance reaches a service task, the engine creates a job; a worker picks it up over gRPC or REST, does the work and completes the job. There are official [Go and Java clients](/static/client-libraries), and any other language can use the [REST API](/openapi-api) or the gRPC API. Java applications can also build on [VanillaBP](https://www.vanillabp.io), which keeps the business code independent of the engine, through the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki). [Jobs](/reference/jobs) covers retries, backoff and locks.
+Your code runs as job workers. When a process instance reaches a service task, the engine creates a job; a worker picks it up over gRPC or REST, does the work and completes the job. There are official [Go and Java clients](/static/client-libraries), and any other language can use the [REST API](/static/openapi) or the gRPC API. Java applications can also build on [VanillaBP](https://www.vanillabp.io), which keeps the business code independent of the engine, through the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki). [Jobs](/reference/jobs) covers retries, backoff and locks.
 
 ### Can a worker receive the same job twice?
 
