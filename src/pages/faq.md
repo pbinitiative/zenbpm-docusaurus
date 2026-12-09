@@ -9,7 +9,7 @@ description: Answers about ZenBPM, the open-source BPMN and DMN engine in Go - l
 
 ### What is ZenBPM?
 
-ZenBPM is an open-source Business Process Management (BPM) engine written in Go. It executes BPMN 2.0 processes and DMN 1.3 decisions, runs as a server with REST and gRPC APIs, and stores its state in rqlite. It is maintained by the Process Builders Initiative, a non-profit organization.
+ZenBPM is an open-source Business Process Management (BPM) engine written in Go. It executes BPMN 2.0 processes and DMN 1.3 decisions, runs as a server with REST and gRPC APIs, and stores its state in rqlite. It is maintained by the [Process Builders Initiative](https://pbinitiative.org), a non-profit organization.
 
 ### Is ZenBPM stable?
 
