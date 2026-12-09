@@ -23,11 +23,13 @@ const redocSpecs = [
   })),
 ];
 
+const baseUrl = process.env.BASE_URL || '/';
+
 module.exports = {
-  title: 'Documentation',
+  title: 'ZenBPM',
   staticDirectories: ['openapi', 'proto', 'static'],
   url: process.env.SITE_URL || 'http://localhost:3000',
-  baseUrl:  process.env.BASE_URL || '/',
+  baseUrl,
   onBrokenLinks: 'throw',
   onBrokenAnchors: currentDocsLinkCheck ? 'throw' : 'warn',
   onBrokenMarkdownLinks: currentDocsLinkCheck ? 'throw' : 'warn',
@@ -52,6 +54,21 @@ module.exports = {
           url: 'https://pbinitiative.org/',
         },
       }),
+    },
+    // Browser and phone icons: the green dot on a near-black tile. The .ico holds
+    // 16, 32 and 48 px for browsers without SVG icons; sizes="32x32" keeps the
+    // others on the SVG.
+    {
+      tagName: 'link',
+      attributes: { rel: 'icon', href: `${baseUrl}favicon.ico`, sizes: '32x32' },
+    },
+    {
+      tagName: 'link',
+      attributes: { rel: 'icon', href: `${baseUrl}img/favicon.svg`, type: 'image/svg+xml' },
+    },
+    {
+      tagName: 'link',
+      attributes: { rel: 'apple-touch-icon', href: `${baseUrl}apple-touch-icon.png` },
     },
   ],
 
@@ -95,7 +112,7 @@ module.exports = {
           },
         },
         blog: {
-          blogTitle: 'ZenBPM blog',
+          blogTitle: 'Blog',
           blogDescription,
           blogSidebarTitle: 'All posts',
           blogSidebarCount: 'ALL',
@@ -140,8 +157,18 @@ module.exports = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   themeConfig: {
+    // Link-preview image for LinkedIn, Slack, X and search results (1200×630).
+    image: 'img/zenbpm-social-card.png',
     navbar: {
-      title: 'ZenBPM Documentation',
+      // The logo is the ZenBPM UI's: the green dot and the name in Host Grotesk Bold.
+      title: 'Documentation',
+      logo: {
+        alt: 'ZenBPM',
+        src: 'img/logo.svg',
+        srcDark: 'img/logo-dark.svg',
+        width: 83,
+        height: 32,
+      },
       items: [
         {
           to: '/blog',
