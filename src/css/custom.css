@@ -48,3 +48,9 @@ img.bpmn-unsupported {
   opacity: 0.45;
   filter: grayscale(1);
 }
+
+/* Navbar: the logo carries the name, the title says which site this is. */
+.navbar__title {
+  font-weight: 400;
+  color: var(--ifm-color-emphasis-700);
+}
