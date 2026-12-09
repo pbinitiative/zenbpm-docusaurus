@@ -17,7 +17,7 @@ ZenBPM 1.0, released in February 2026, was the first stable version. A new minor
 
 ### Is ZenBPM a fork of Camunda?
 
-No. ZenBPM is a separate engine written in Go, and it doesn't share code with Camunda's Java engines. It uses the same external-worker model as Camunda 8 and can run Camunda 8 models, but the engine is its own. [How ZenBPM compares](/compare) sets it next to Camunda 8, the Camunda 7 forks, Flowable and Temporal.
+No. ZenBPM is a separate engine written in Go, and it doesn't share code with Camunda's Java engines. It follows the same external-worker approach as Camunda 8 and can run Camunda 8 models, but its engine and its APIs are its own. [How ZenBPM compares](/compare) sets it next to Camunda 8, the Camunda 7 forks, Flowable and Temporal.
 
 ### How do I try it?
 
@@ -58,7 +58,9 @@ Yes. The DMN engine evaluates DMN 1.3 decision tables and literal expressions, c
 
 ### Can I run models made for Camunda 8 or in Camunda Modeler?
 
-Yes, if they use elements that ZenBPM supports. ZenBPM reads the `zeebe:` extensions that Camunda Modeler writes for Camunda 8, such as task definitions, input and output mappings, multi-instance settings, called elements, message subscriptions and task headers, and its own test suite runs models that use them. Expressions are FEEL, as in Camunda 8. [BPM concepts](/explanation/bpm-concepts#terminology-mapping) maps the terms between ZenBPM, Camunda 8 and Camunda 7.
+Yes, if they use elements that ZenBPM supports. ZenBPM reads the `zeebe:` extensions that Camunda Modeler writes for Camunda 8, such as task definitions, input and output mappings, multi-instance settings, called elements, message subscriptions and task headers, and its own test suite runs models that use them. Expressions are FEEL, as in Camunda 8.
+
+Workers don't carry over the same way. ZenBPM has its own REST and gRPC APIs, so workers built on Camunda's clients move to the ZenBPM clients. [Moving to ZenBPM](/compare#moving-to-zenbpm) lists what else changes, and [BPM concepts](/explanation/bpm-concepts#terminology-mapping) maps the terms between ZenBPM, Camunda 8 and Camunda 7.
 
 ### Which timers can I use?
 
@@ -93,6 +95,10 @@ A user task creates a job, of type `user-task-type` unless the model sets anothe
 ### Can ZenBPM call a REST API without a worker?
 
 No. ZenBPM has no built-in connectors: a service task creates a job, and a worker makes the call. One generic worker can serve many such tasks, for example an HTTP worker that reads the URL and payload from the job's variables or task headers.
+
+### Can I embed ZenBPM in my Go application?
+
+Yes. The BPMN and DMN engines are the Go packages `github.com/pbinitiative/zenbpm/pkg/bpmn` and `github.com/pbinitiative/zenbpm/pkg/dmn`, which you can import and run inside your own application. Both keep their state behind a storage interface. The ZenBPM server backs it with rqlite and adds clustering and the REST and gRPC APIs, but that storage is part of the server: an embedded engine uses in-memory storage by default, the one the unit tests run against, or a storage implementation of your own. The packages come under the same [licenses](#is-zenbpm-free-to-use) as the rest of ZenBPM. See [BPMN engine](/reference/bpmn/bpmn-engine) and [DMN engine](/reference/dmn/dmn-engine).
 
 ## Operations
 
