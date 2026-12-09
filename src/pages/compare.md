@@ -5,7 +5,7 @@ description: How ZenBPM, the open-source BPMN and DMN engine in Go, compares wit
 
 # How ZenBPM compares
 
-ZenBPM is an open-source BPMN and DMN engine written in Go. It runs as a server: you deploy BPMN processes and DMN decisions to it, and your own services do the work as job workers that connect over gRPC or REST. This page sets ZenBPM next to the engines it is most often weighed against: Camunda 8, the Camunda 7 forks Operaton and CIB seven, Flowable and Temporal. Camunda 8 and Camunda 7 have pages of their own: [ZenBPM vs Camunda 8](/compare/camunda-8) and [Camunda 7 end of life: ZenBPM, Operaton and CIB seven](/compare/camunda-7).
+ZenBPM is an open-source BPMN and DMN engine written in Go. It runs as a server: you deploy BPMN processes and DMN decisions to it, and your own services do the work as job workers that connect over gRPC or REST. This page sets ZenBPM next to the engines it is most often weighed against: Camunda 8, the Camunda 7 forks Operaton and CIB seven, Flowable and Temporal. Camunda 8 and Camunda 7 have pages of their own: [ZenBPM vs Camunda 8](/compare/camunda-8) and [ZenBPM vs. Camunda 7 and its forks (Operaton, CIB seven etc.)](/compare/camunda-7).
 
 Every statement about another product comes from that product's own documentation or announcements, listed under [Sources](#sources). We last checked them on 9 December 2026. If something here is out of date, please [open an issue](https://github.com/pbinitiative/zenbpm/issues).
 
@@ -34,7 +34,7 @@ Camunda 8 works most like ZenBPM. Both execute BPMN with FEEL expressions, evalu
 
 Camunda 7 Community Edition reached its end of life in October 2025, and two forks continue it under the Apache 2.0 license: Operaton, a community project, and CIB seven, developed by CIB. They keep a Camunda 7 application running with little change. ZenBPM runs as a separate server, with external workers and FEEL, so it suits new work, or teams moving to the external-worker model anyway.
 
-[Camunda 7 end of life: ZenBPM, Operaton and CIB seven](/compare/camunda-7) compares the three and shows what moving a Camunda 7 application to ZenBPM involves.
+[ZenBPM vs. Camunda 7 and its forks (Operaton, CIB seven etc.)](/compare/camunda-7) compares the three and shows what moving a Camunda 7 application to ZenBPM involves.
 
 ## ZenBPM vs Flowable
 
