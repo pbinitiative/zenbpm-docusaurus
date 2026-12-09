@@ -13,7 +13,7 @@ Workers pick up jobs over gRPC or REST, with retries, backoff and locks. Go and 
 - [Configuration](https://zenbpm.pbinitiative.org/reference/configuration): settings and environment variables
 - [Cluster](https://zenbpm.pbinitiative.org/reference/cluster): partitions, Raft, backup and restore
 - [Client libraries](https://zenbpm.pbinitiative.org/static/client-libraries): the Go and Java clients
-- [REST API](https://zenbpm.pbinitiative.org/openapi-api): OpenAPI reference
+- [REST API](https://zenbpm.pbinitiative.org/static/openapi): reference for the current release, generated from the OpenAPI specification
 
 ## Releases
 - [Release notes](https://zenbpm.pbinitiative.org/blog/tags/release): what changed in each version
