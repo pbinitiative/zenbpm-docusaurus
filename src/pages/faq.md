@@ -62,7 +62,7 @@ Yes, if they use elements that ZenBPM supports. ZenBPM reads the `zeebe:` extens
 
 ### Can I move a Camunda 7 application to ZenBPM?
 
-Yes, but it takes work. ZenBPM runs the BPMN diagrams, as far as it supports their elements, and DMN decisions written in FEEL. Java delegates become job workers, JUEL expressions become FEEL, and service tasks need a task definition in place of their `camunda:` settings. To keep a Camunda 7 application running with little change, the forks Operaton and CIB seven are the shorter path. [Camunda 7 end of life: ZenBPM, Operaton and CIB seven](/compare/camunda-7) compares the options and walks through the move.
+Yes, but it takes work. ZenBPM runs the BPMN diagrams, as far as it supports their elements, and DMN decisions written in FEEL. Java delegates become job workers, JUEL expressions become FEEL, and service tasks need a task definition in place of their `camunda:` settings. To keep a Camunda 7 application running with little change, the forks Operaton and CIB seven are the shorter path. [ZenBPM vs. Camunda 7 and its forks (Operaton, CIB seven etc.)](/compare/camunda-7) compares the options and walks through the move.
 
 ### Which timers can I use?
 
