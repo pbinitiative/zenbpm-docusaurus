@@ -15,6 +15,10 @@ Workers pick up jobs over gRPC or REST, with retries, backoff and locks. Go and 
 - [Client libraries](https://zenbpm.pbinitiative.org/static/client-libraries): the Go and Java clients
 - [REST API](https://zenbpm.pbinitiative.org/openapi-api): OpenAPI reference
 
+## Evaluate
+- [How ZenBPM compares](https://zenbpm.pbinitiative.org/compare): next to Camunda 8, the Camunda 7 forks Operaton and CIB seven, Flowable and Temporal
+- [FAQ](https://zenbpm.pbinitiative.org/faq): license, stability, supported elements, Camunda models, clustering and storage
+
 ## Releases
 - [Release notes](https://zenbpm.pbinitiative.org/blog/tags/release): what changed in each version
 
