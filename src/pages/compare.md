@@ -5,7 +5,7 @@ description: How ZenBPM, the open-source BPMN and DMN engine in Go, compares wit
 
 # How ZenBPM compares
 
-ZenBPM is an open-source BPMN and DMN engine written in Go. It runs as a server: you deploy BPMN processes and DMN decisions to it, and your own services do the work as job workers that connect over gRPC or REST. This page sets ZenBPM next to the engines it is most often weighed against: Camunda 8, the Camunda 7 forks Operaton and CIB seven, Flowable and Temporal.
+ZenBPM is an open-source BPMN and DMN engine written in Go. It runs as a server: you deploy BPMN processes and DMN decisions to it, and your own services do the work as job workers that connect over gRPC or REST. This page sets ZenBPM next to the engines it is most often weighed against: Camunda 8, the Camunda 7 forks Operaton and CIB seven, Flowable and Temporal. Camunda 8 and Camunda 7 have pages of their own: [ZenBPM vs Camunda 8](/compare/camunda-8) and [Camunda 7 end of life: ZenBPM, Operaton and CIB seven](/compare/camunda-7).
 
 Every statement about another product comes from that product's own documentation or announcements, listed under [Sources](#sources). We last checked them on 9 December 2026. If something here is out of date, please [open an issue](https://github.com/pbinitiative/zenbpm/issues).
 
@@ -24,34 +24,19 @@ Every statement about another product comes from that product's own documentatio
 | **UIs and human tasks** | Community ZenBPM UI; user tasks through the REST API, with no form builder | Operate, Tasklist and Camunda Forms | Cockpit, Tasklist and Admin web apps; CIB seven rebuilt them in 2.0 | User tasks through the engine APIs; no UI apps in open source since Flowable 7 | Web UI for inspecting workflow executions |
 | **License** | AGPL-3.0-or-later, or a commercial Enterprise license | Camunda License 1.0 and proprietary licenses; Self-Managed needs a paid license in production | Apache 2.0 | Apache 2.0 for the engines | MIT |
 
-## Camunda 8
+## ZenBPM vs Camunda 8
 
-Camunda 8 works most like ZenBPM. Both execute BPMN with FEEL expressions, both evaluate DMN, and both hand work to job workers that run outside the engine. ZenBPM reads the `zeebe:` extensions that Camunda Modeler writes for Camunda 8, such as task definitions, input and output mappings, multi-instance settings, called elements, message subscriptions and task headers, and its DMN engine aims to stay compatible with Camunda 8. [BPM concepts](/explanation/bpm-concepts#terminology-mapping) maps the terms between the two.
+Camunda 8 works most like ZenBPM. Both execute BPMN with FEEL expressions, evaluate DMN, and hand work to job workers that run outside the engine, and ZenBPM reads the `zeebe:` extensions that Camunda Modeler writes for Camunda 8. The differences are in size, storage and license: Camunda 8 is a larger platform that needs a paid license to run Self-Managed in production, while ZenBPM is one open-source engine with its storage built in. Models carry over, but workers move to the ZenBPM clients.
 
-The APIs differ, though. ZenBPM has its own REST API, and its gRPC API is a single job stream for workers, so workers written with Camunda's clients move to the ZenBPM clients. The models carry over; the worker code needs porting.
+[ZenBPM vs Camunda 8](/compare/camunda-8) has the full comparison and what changes when you move.
 
-The other differences are in size, storage and license:
+## ZenBPM vs the Camunda 7 forks
 
-- **Size.** Camunda 8 is a larger platform. Its Orchestration Cluster bundles the Zeebe engine with Operate, Tasklist and Admin, and Camunda adds Optimize, connectors and a web modeler. ZenBPM is one engine with REST and gRPC APIs, plus a community [web UI](https://github.com/pbinitiative/zenbpm-ui).
-- **Storage.** Camunda 8 keeps engine state in Zeebe and needs secondary storage for its web apps and search: Elasticsearch, OpenSearch or, since 8.9, a relational database. Optimize needs Elasticsearch or OpenSearch. ZenBPM keeps everything in rqlite, which it runs itself ([storage](/reference/storage)).
-- **License.** Since Camunda 8.6, running Camunda 8 Self-Managed in production requires a paid Enterprise license. ZenBPM is open source under AGPL-3.0-or-later, with a commercial Enterprise license for organizations that don't want the AGPL's obligations.
+Camunda 7 Community Edition reached its end of life in October 2025, and two forks continue it under the Apache 2.0 license: Operaton, a community project, and CIB seven, developed by CIB. They keep a Camunda 7 application running with little change. ZenBPM runs as a separate server, with external workers and FEEL, so it suits new work, or teams moving to the external-worker model anyway.
 
-Choose Camunda 8 for a vendor-backed platform with SaaS, analytics and connectors. Choose ZenBPM for an open-source engine with the same style of external workers that runs without a separate database.
+[Camunda 7 end of life: ZenBPM, Operaton and CIB seven](/compare/camunda-7) compares the three and shows what moving a Camunda 7 application to ZenBPM involves.
 
-## The Camunda 7 forks: Operaton and CIB seven
-
-Camunda 7 Community Edition reached its end of life with release 7.24 on 14 October 2025: there are no further Community Edition releases or security patches. Camunda 7 Enterprise Edition stays supported until April 2030. Two forks continue the Community Edition under the Apache 2.0 license:
-
-- **Operaton** is a community project with no single owning company and no commercial edition. Operaton 1.0 is compatible with Camunda 7.24, and several companies offer paid support for it.
-- **CIB seven** is developed by CIB. Besides the open-source version, CIB sells editions with long-term support and security patches.
-
-Like Camunda 7, both are Java engines. You usually embed them in a Java or Spring application, call Java code from the process, write BPMN expressions in JUEL by default and DMN logic in FEEL, and keep state in a relational database. They keep your existing models, code and database, which makes them the shortest path off Camunda 7.
-
-ZenBPM is not a Camunda 7 fork. It runs as a separate server, your code runs in external workers, and expressions use FEEL. [Moving to ZenBPM](#moving-to-zenbpm) lists what changes.
-
-Choose a fork to keep a Camunda 7 application running with little change. Choose ZenBPM for new work, or when you are moving to the external-worker model anyway.
-
-## Flowable
+## ZenBPM vs Flowable
 
 Flowable's BPMN, CMMN and DMN engines are written in Java and open source under Apache 2.0. You run them inside a Java application, for example with Spring Boot, or as a service with a REST API. Since Flowable 7, the open-source distribution comes without UI applications, and Flowable AG builds its commercial products, UIs included, on top of the open-source engines.
 
@@ -59,7 +44,7 @@ The main difference is scope. Flowable also handles case management with CMMN, a
 
 Choose Flowable for a Java or Spring application, or when you need CMMN. Choose ZenBPM when your services aren't all Java, or when you want the engine outside your application.
 
-## Temporal
+## ZenBPM vs Temporal
 
 Temporal takes a different approach. Instead of drawing a process, you write the workflow as ordinary code with one of its SDKs, and Temporal makes that code durable, so it survives crashes and restarts. The server is open source under the MIT license and written in Go. You run it on Cassandra, MySQL or PostgreSQL, or use Temporal Cloud.
 
@@ -69,7 +54,7 @@ Choose Temporal when developers own the flow end to end and it reads best as cod
 
 ## Moving to ZenBPM
 
-What carries over depends on where you come from:
+What carries over depends on where you come from. The pages on [Camunda 8](/compare/camunda-8#moving-from-camunda-8-to-zenbpm) and [Camunda 7](/compare/camunda-7#moving-from-camunda-7-to-zenbpm) go into more detail.
 
 | From | What carries over | What changes |
 |---|---|---|

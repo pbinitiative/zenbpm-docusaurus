@@ -58,9 +58,11 @@ Yes. The DMN engine evaluates DMN 1.3 decision tables and literal expressions, c
 
 ### Can I run models made for Camunda 8 or in Camunda Modeler?
 
-Yes, if they use elements that ZenBPM supports. ZenBPM reads the `zeebe:` extensions that Camunda Modeler writes for Camunda 8, such as task definitions, input and output mappings, multi-instance settings, called elements, message subscriptions and task headers, and its own test suite runs models that use them. Expressions are FEEL, as in Camunda 8.
+Yes, if they use elements that ZenBPM supports. ZenBPM reads the `zeebe:` extensions that Camunda Modeler writes for Camunda 8, and expressions are FEEL in both, so the models carry over. Workers don't: ZenBPM has its own REST and gRPC APIs, so workers built on Camunda's clients move to the ZenBPM clients. [ZenBPM vs Camunda 8](/compare/camunda-8) lists the extensions ZenBPM reads and what else changes, and [BPM concepts](/explanation/bpm-concepts#terminology-mapping) maps the terms between ZenBPM, Camunda 8 and Camunda 7.
 
-Workers don't carry over the same way. ZenBPM has its own REST and gRPC APIs, so workers built on Camunda's clients move to the ZenBPM clients. [Moving to ZenBPM](/compare#moving-to-zenbpm) lists what else changes, and [BPM concepts](/explanation/bpm-concepts#terminology-mapping) maps the terms between ZenBPM, Camunda 8 and Camunda 7.
+### Can I move a Camunda 7 application to ZenBPM?
+
+Yes, but it takes work. ZenBPM runs the BPMN diagrams, as far as it supports their elements, and DMN decisions written in FEEL. Java delegates become job workers, JUEL expressions become FEEL, and service tasks need a task definition in place of their `camunda:` settings. To keep a Camunda 7 application running with little change, the forks Operaton and CIB seven are the shorter path. [Camunda 7 end of life: ZenBPM, Operaton and CIB seven](/compare/camunda-7) compares the options and walks through the move.
 
 ### Which timers can I use?
 
