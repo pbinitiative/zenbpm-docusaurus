@@ -118,8 +118,10 @@ module.exports = {
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
-          // API references of older versions duplicate the current one.
-          ignorePatterns: ['/openapi-api-v*'],
+          // The released API reference is the docs page /static/openapi.
+          // /openapi-api shows the next, unreleased version, and the
+          // /openapi-api-v* pages repeat released or older versions.
+          ignorePatterns: ['/openapi-api', '/openapi-api-v*'],
         },
       },
     ],
