@@ -176,6 +176,16 @@ module.exports = {
           position: 'left',
         },
         {
+          to: '/compare',
+          label: 'Compare',
+          position: 'left',
+        },
+        {
+          to: '/faq',
+          label: 'FAQ',
+          position: 'left',
+        },
+        {
           type: 'docsVersionDropdown',
           position: 'right',
         },
