@@ -80,7 +80,7 @@ What carries over depends on where you come from:
 
 You don't have to wait for the instances running in the old engine to finish. The REST API can start a new process instance at chosen elements, with its variables, and can modify a running instance by starting and terminating tokens and setting variables. With these you can recreate an in-flight instance at the step it had reached, while its history stays in the old engine ([REST API](/openapi-api)).
 
-Java applications built on VanillaBP, a platform-neutral process API that also has adapters for Camunda 7 and Camunda 8, will be able to run on ZenBPM without their business code depending on the ZenBPM API. The [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki) is feature-complete but not released yet.
+For Java applications there is [VanillaBP](https://www.vanillabp.io), built on the idea that your business code should outlive your workflow engine. It is an independent process API for Spring Boot and Quarkus, with adapters for Camunda 7 and Camunda 8, and the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki) adds ZenBPM. An application built on VanillaBP keeps its business code when it moves to ZenBPM; its models change as the table above shows.
 
 ## Where ZenBPM fits, and where it doesn't yet
 
@@ -111,4 +111,4 @@ Checked on 9 December 2026.
 - CIB seven: [CIB seven FAQ](https://cibseven.org/en/faq/), [CIB seven](https://cib.de/en/seven), [Web Applications](https://docs.cibseven.org/manual/latest/webapps/) and [iX sees CIB seven as a Camunda alternative](https://www.cib.de/en/?p=132686)
 - Flowable: [Flowable Open Source](https://www.flowable.com/open-source), [flowable/flowable-engine on GitHub](https://github.com/flowable/flowable-engine), [Flowable Open Source 7.0.0 release](https://www.flowable.com/blog/releases/flowable-open-source-7-0-0-release) and [The Flowable API](https://www.flowable.com/open-source/docs/bpmn/ch04-API)
 - Temporal: [Official information about Temporal](https://temporal.io/llm-info), [Persistence](https://docs.temporal.io/temporal-service/persistence), [Temporal Server](https://docs.temporal.io/temporal-service/temporal-server) and [Web UI](https://docs.temporal.io/web-ui)
-- VanillaBP: [VanillaBP on GitHub](https://github.com/vanillabp) and the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter)
+- VanillaBP: [VanillaBP](https://www.vanillabp.io), [VanillaBP on GitHub](https://github.com/vanillabp) and the [VanillaBP adapter for ZenBPM](https://github.com/pbinitiative/zenbpm-vanillabp-adapter)
