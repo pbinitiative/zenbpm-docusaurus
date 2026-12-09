@@ -132,4 +132,4 @@ ZenBPM 1.10 doesn't authenticate callers or encrypt traffic on its REST and gRPC
 
 ### Does ZenBPM support multi-tenancy?
 
-No. ZenBPM has no tenant concept, so everything deployed to an engine or cluster is visible to every caller. To separate tenants, run one instance or cluster per tenant.
+No. ZenBPM has no tenant concept, so everything deployed to an engine or cluster is visible to every caller. To separate tenants, run one instance or cluster per tenant. ZenBPM needs very little hardware and has its storage built in, so starting another instance for a tenant is easy.
