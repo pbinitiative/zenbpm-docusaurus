@@ -1,8 +1,10 @@
 ---
 slug: execution-listeners
+date: 2026-12-10T12:00:00Z
 title: Execution listeners come to ZenBPM
 title_meta: Execution Listeners in ZenBPM
 description: "ZenBPM v1.11.0 runs start and end execution listeners as ordinary worker jobs, reads them in the XML shape of Camunda 8, and never runs a completed listener twice."
+image: ./designer-execution-listeners.png
 authors: [zenbpm-team]
 tags: [release, bpmn]
 ---
@@ -38,9 +40,6 @@ Typical uses sit around a task rather than in it: writing an audit record when a
 
 You declare it where Camunda&nbsp;8 does: under `extensionElements`, with an `eventType` and a job `type`. ZenBPM reads listeners in every namespace, so `zeebe:executionListeners` and `zenbpm:executionListeners` work alike, and a model drawn for Camunda&nbsp;8 keeps its listeners.
 
-<Tabs>
-  <TabItem value="zenbpm" label="zenbpm:" default>
-
 ```xml title="The service task of the demo process"
 <bpmn:serviceTask id="ShipOrder" name="Ship order">
   <bpmn:extensionElements>
@@ -57,29 +56,6 @@ You declare it where Camunda&nbsp;8 does: under `extensionElements`, with an `ev
   </bpmn:extensionElements>
 </bpmn:serviceTask>
 ```
-
-  </TabItem>
-  <TabItem value="zeebe" label="zeebe:">
-
-```xml title="The service task of the demo process"
-<bpmn:serviceTask id="ShipOrder" name="Ship order">
-  <bpmn:extensionElements>
-    <zeebe:taskDefinition type="ship-order" />
-    <zeebe:executionListeners>
-      <zeebe:executionListener eventType="start" type="reserve-stock" />
-      <zeebe:executionListener eventType="start" type="check-credit" />
-      <zeebe:executionListener eventType="end" type="notify-customer" retries="2" />
-      <zeebe:executionListener eventType="end" type="archive-order" />
-    </zeebe:executionListeners>
-    <zeebe:ioMapping>
-      <zeebe:output source="=reserved" target="stockReserved" />
-    </zeebe:ioMapping>
-  </bpmn:extensionElements>
-</bpmn:serviceTask>
-```
-
-  </TabItem>
-</Tabs>
 
 Listeners of both event types run on service, send and user tasks, on business rule tasks with a task definition, and on intermediate events that throw a message. A start event directly under the process takes `end` listeners. They run wherever such an element sits: in the process, in an embedded sub-process and in a called process.
 
@@ -247,7 +223,7 @@ If you need listeners on an element that ZenBPM refuses, raise a request on our 
 
 :::warning[Upgrading an existing ZenBPM]
 
-Earlier versions deployed execution listeners and silently never ran them. From v1.11.0 they run, in instances that are already running too. Before you upgrade, search your deployed definitions for `executionListener` and start a worker for every listener `type` you find. [Plan a cluster upgrade](/reference/bpmn/execution-listeners#upgrading-a-cluster) so that no two versions run side by side while a token can reach a task with listeners. The reference page has the [full upgrade notes](/reference/bpmn/execution-listeners#definitions-deployed-before).
+Earlier versions deployed execution listeners and silently never ran them. From v1.11.0 they run, in instances that are already running too. Before you upgrade, search your deployed definitions for `executionListener` and start a worker for every listener `type` you find. [Plan a cluster upgrade](/reference/bpmn/execution-listeners#upgrading-a-cluster) so that no two versions run side by side while a token can reach a task with listeners. The reference page has the [full upgrade notes](/reference/bpmn/execution-listeners#definitions-deployed-before), and the [release notes](/blog/zenbpm-1-11) list the other changes in 1.11.
 
 :::
 
@@ -270,7 +246,7 @@ docker run -d -p 8080:8080 -p 9090:9090 --name zenbpm ghcr.io/pbinitiative/zenbp
 ```
 
 <div className={styles.links}>
-  <Link className={styles.go} to="/">Read the docs</Link>
+  <Link className={styles.go} to="/reference/bpmn/execution-listeners">Read the docs</Link>
   <Link to="https://github.com/pbinitiative/zenbpm">Engine on GitHub</Link>
   <Link to="https://github.com/pbinitiative/zenbpm-ui">UI on GitHub</Link>
 </div>
