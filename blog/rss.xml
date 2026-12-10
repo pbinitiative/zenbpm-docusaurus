@@ -4,10 +4,46 @@
         <title>ZenBPM blog</title>
         <link>https://zenbpm.pbinitiative.org/blog</link>
         <description>Release highlights, deep dives and practical guides for ZenBPM, the open-source BPMN and DMN engine.</description>
-        <lastBuildDate>Thu, 12 Nov 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[ZenBPM 1.11]]></title>
+            <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-11</link>
+            <guid>https://zenbpm.pbinitiative.org/blog/zenbpm-1-11</guid>
+            <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[ZenBPM 1.11 runs execution listeners, and a process you no longer need can now be archived and deleted.]]></description>
+            <content:encoded><![CDATA[<p>ZenBPM 1.11 runs execution listeners, and a process you no longer need can now be archived and deleted.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="execution-listeners">Execution listeners<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-11#execution-listeners" class="hash-link" aria-label="Direct link to Execution listeners" title="Direct link to Execution listeners">​</a></h2>
+<p>Earlier versions ignored execution listeners. From 1.11 they run, in the Camunda 8 XML format with either the <code>zenbpm:</code> or the <code>zeebe:</code> prefix. <code>start</code> and <code>end</code> listeners work on service, send, user and job-based business rule tasks and on message throw events. Start events directly under <code>&lt;process&gt;</code> take <code>end</code> listeners.</p>
+<p>A listener is a job that a worker completes before (<code>start</code>) or after (<code>end</code>) the element's own work. Workers can recognise it by <code>listenerEventType</code>. Variables an <code>end</code> listener completes its job with go straight to the instance, so complete it only with the ones you want there. Listeners don't run on multi-instance activities. See the <a href="https://zenbpm.pbinitiative.org/reference/bpmn/execution-listeners">execution listener reference</a>.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="archiving-and-deleting-processes">Archiving and deleting processes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-11#archiving-and-deleting-processes" class="hash-link" aria-label="Direct link to Archiving and deleting processes" title="Direct link to Archiving and deleting processes">​</a></h2>
+<p>Each row of the process definitions table in the UI now has <strong>Archive</strong> and <strong>Delete</strong> in its menu. Both act on every version of the process and ask for confirmation first.</p>
+<ul>
+<li><strong>Archive</strong> stops the process: no new instance starts from it, and its running instances are cancelled. The versions stay listed with their history and are marked as archived. Archiving can't be undone.</li>
+<li><strong>Delete</strong> removes every version, but only once no instances are left. That includes completed instances the history TTL hasn't removed yet, so to retire a process that has run, archive it now and delete it later. If instances remain, the UI shows why the deletion was refused.</li>
+</ul>
+<p>Over the API, use <code>POST /v1/process-definitions/{processDefinitionKey}/archive</code> and <code>DELETE /v1/process-definitions/{processDefinitionKey}</code>. See <a href="https://zenbpm.pbinitiative.org/reference/bpmn/bpmn-engine#archiving-and-deleting-processes">Archiving and deleting processes</a>.</p>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="breaking-changes">Breaking changes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-11#breaking-changes" class="hash-link" aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes">​</a></h2>
+<ul>
+<li><strong>Listeners in models deployed earlier now run</strong>, including in running instances. A model drawn for Camunda 8 may carry listeners that no worker handles, and its instances would then wait at the first one. Before upgrading, search your deployed definitions for <code>executionListener</code> and start a worker for each listener <code>type</code>. See <a href="https://zenbpm.pbinitiative.org/reference/bpmn/execution-listeners#definitions-deployed-before">Definitions deployed before</a>.</li>
+<li><strong>Stricter deployments.</strong> Deployments with listeners on unsupported elements, task listeners, or FEEL in listener attributes are refused with <code>400</code>.</li>
+<li><strong><code>503</code> while a partition is unavailable.</strong> While a node is starting or a partition is changing leaders, requests get <code>503 UNAVAILABLE</code> instead of <code>500</code> or <code>502</code>. Retry on <code>503</code>, but keep in mind that a change may already have been applied. See <a href="https://zenbpm.pbinitiative.org/reference/api-reference#temporary-unavailability">Temporary unavailability</a>.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="fixes">Fixes<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-11#fixes" class="hash-link" aria-label="Direct link to Fixes" title="Direct link to Fixes">​</a></h2>
+<ul>
+<li>Jobs sorted by <code>createdAt</code>, process definitions sorted by <code>name</code> and their statistics sorted by <code>incidentCount</code> now sort as requested. Without <code>sortOrder</code> they sort in ascending order.</li>
+<li>A new version whose start events can't be registered no longer leaves the process without start events.</li>
+<li>Jobs are no longer delivered twice when a node's stream to the leader drops briefly.</li>
+<li>Disconnects and shutdowns no longer log <code>ERROR</code>, and <code>RaftLeaderFlapping</code> no longer fires falsely when nodes share a scrape endpoint.</li>
+</ul>
+<h2 class="anchor anchorWithStickyNavbar_LWe7" id="upgrading">Upgrading<a href="https://zenbpm.pbinitiative.org/blog/zenbpm-1-11#upgrading" class="hash-link" aria-label="Direct link to Upgrading" title="Direct link to Upgrading">​</a></h2>
+<p>1.11 brings no new configuration options and no storage migrations. The UI was released alongside it:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm:v1.11.0</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">docker pull ghcr.io/pbinitiative/zenbpm-ui:v1.11.0</span><br></span></code></pre></div></div>
+<p>Building ZenBPM from source now needs Go 1.27.3 or later. New to ZenBPM? Start with <a href="https://zenbpm.pbinitiative.org/category/getting-started">Getting Started</a>. All code changes since 1.10 are in the <a href="https://github.com/pbinitiative/zenbpm/compare/v1.10.0...v1.11.0" target="_blank" rel="noopener noreferrer">comparison on GitHub</a>.</p>]]></content:encoded>
+            <category>Release</category>
+        </item>
         <item>
             <title><![CDATA[ZenBPM 1.10]]></title>
             <link>https://zenbpm.pbinitiative.org/blog/zenbpm-1-10</link>
