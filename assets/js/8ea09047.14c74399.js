@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkdocs=self.webpackChunkdocs||[]).push([[9385],{40600:e=>{e.exports=JSON.parse('{"metadata":{"permalink":"/blog/page/2","page":2,"postsPerPage":10,"totalPages":2,"totalCount":15,"previousPage":"/blog","blogDescription":"Release highlights, deep dives and practical guides for ZenBPM, the open-source BPMN and DMN engine.","blogTitle":"Blog"}}')}}]);

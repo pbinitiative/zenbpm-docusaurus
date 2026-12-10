@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunkdocs=self.webpackChunkdocs||[]).push([[38947],{56600:e=>{e.exports=JSON.parse('{"authors":[{"name":"ZenBPM team","title":"Process Builders Initiative","url":"https://github.com/pbinitiative/zenbpm","imageURL":"https://github.com/pbinitiative.png","key":"zenbpm-team","page":null,"count":14}]}')}}]);
