@@ -1,0 +1,257 @@
+---
+slug: execution-listeners
+date: 2026-12-10T12:00:00Z
+title: Execution listeners come to ZenBPM
+title_meta: Execution Listeners in ZenBPM
+description: "ZenBPM v1.11.0 runs start and end execution listeners as ordinary worker jobs, reads them in the XML shape of Camunda 8, and never runs a completed listener twice."
+image: ./designer-execution-listeners.png
+authors: [zenbpm-team]
+tags: [release, bpmn]
+---
+
+import Link from '@docusaurus/Link';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ListenerDemo from './_ListenerDemo';
+import styles from './_post.module.css';
+import designerShot from './designer-execution-listeners.png';
+import instanceShot from './instance-waiting-at-end-listener.png';
+import completeJobShot from './complete-job-dialog.png';
+import incidentDiagramShot from './incident-diagram.png';
+import incidentJobsShot from './incident-jobs-tab.png';
+
+<p className={styles.release}><b>v1.11.0</b> New in the engine and in the UI</p>
+
+ZenBPM v1.11.0 runs `start` and `end` listeners as ordinary worker jobs. It reads them in the XML shape of Camunda&nbsp;8, and a listener whose job is completed never runs again for that token.
+
+{/* truncate */}
+
+- **Coming from Camunda&nbsp;8:** listeners on service, send and user tasks keep working as they are, with the `zeebe:` prefix. The [compatibility list](#coming-from-camunda-8) shows the rest.
+- **Designing the architecture:** a listener is an ordinary job for an external worker, never code inside the engine. Retries, incidents and the Jobs tab treat it like every other job.
+- **Running it in production:** a listener whose job was completed never runs again for that token, neither when an incident is resolved nor when the partition leader fails over.
+
+<ListenerDemo />
+
+## A listener is a job
+
+An execution listener is a job the engine creates at a fixed point of an element's life, for an external worker to complete. A listener is never a script or an expression that runs inside the engine. If you serve Zeebe jobs today, you already know how to serve a listener.
+
+Typical uses sit around a task rather than in it: writing an audit record when a loan officer completes an approval, fetching the data a service task needs before it starts, or telling a core system that a claim has moved on.
+
+You declare it where Camunda&nbsp;8 does: under `extensionElements`, with an `eventType` and a job `type`. ZenBPM reads listeners in every namespace, so `zeebe:executionListeners` and `zenbpm:executionListeners` work alike, and a model drawn for Camunda&nbsp;8 keeps its listeners.
+
+```xml title="The service task of the demo process"
+<bpmn:serviceTask id="ShipOrder" name="Ship order">
+  <bpmn:extensionElements>
+    <zenbpm:taskDefinition type="ship-order" />
+    <zenbpm:executionListeners>
+      <zenbpm:executionListener eventType="start" type="reserve-stock" />
+      <zenbpm:executionListener eventType="start" type="check-credit" />
+      <zenbpm:executionListener eventType="end" type="notify-customer" retries="2" />
+      <zenbpm:executionListener eventType="end" type="archive-order" />
+    </zenbpm:executionListeners>
+    <zenbpm:ioMapping>
+      <zenbpm:output source="=reserved" target="stockReserved" />
+    </zenbpm:ioMapping>
+  </bpmn:extensionElements>
+</bpmn:serviceTask>
+```
+
+Listeners of both event types run on service, send and user tasks, on business rule tasks with a task definition, and on intermediate events that throw a message. A start event directly under the process takes `end` listeners. They run wherever such an element sits: in the process, in an embedded sub-process and in a called process.
+
+## One token, several jobs
+
+A token that enters the element stays in it across several jobs, one at a time.
+
+<div className={styles.steps}>
+
+1. The element's input mappings are evaluated.
+2. Its `start` listeners run in the order of the model. The job of each is created when the job before it is completed.
+3. The element's own job runs. The boundary events of the task watch this step only.
+4. The output mappings are applied.
+5. Its `end` listeners run in the order of the model.
+6. The token leaves the element by its outgoing sequence flows.
+
+</div>
+
+While the token is inside, the element reads active in the history and in the UI. An element that is left through a boundary event runs no `end` listener.
+
+## Serving a listener
+
+A listener's job arrives on the same job stream as every other job. Two things tell it apart. Its `listenerEventType` is `start` or `end`, and absent for the element's own job. Its input variables are those of the element, as the next section describes. It also carries the task headers of its element, as in Camunda&nbsp;8.
+
+<Tabs>
+  <TabItem value="go" label="Go" default>
+
+```go title="A Go worker for two listeners and the task between them"
+client := zenclient.NewGrpc(conn) // conn: a gRPC connection to the engine
+
+client.RegisterWorker(ctx, "shipping",
+    func(ctx context.Context, job *proto.WaitingJob) (map[string]any, *zenclient.WorkerError) {
+        switch job.GetType() {
+        case "reserve-stock":   // job.GetListenerEventType() == "start"
+            return map[string]any{"reserved": reserveStock(job)}, nil
+        case "notify-customer": // job.GetListenerEventType() == "end"
+            return map[string]any{"notified": true}, nil
+        default:                // "ship-order", the task's own job: ""
+            return nil, shipOrder(job)
+        }
+    },
+    "reserve-stock", "ship-order", "notify-customer")
+```
+
+  </TabItem>
+  <TabItem value="java" label="Java (Spring Boot)">
+
+```java title="The same three jobs with the Spring Boot starter"
+@Component
+public class ShippingWorkers {
+
+    @JobWorker("reserve-stock")   // start listener of Ship order
+    public Map<String, Object> reserveStock(JobContext job) {
+        return Map.of("reserved", reserve(job.getVariables()));
+    }
+
+    @JobWorker("ship-order")      // the task's own job
+    public Map<String, Object> shipOrder(JobContext job) {
+        ship(job.getVariables());
+        return Map.of();
+    }
+
+    @JobWorker("notify-customer") // end listener of Ship order
+    public Map<String, Object> notifyCustomer(JobContext job) {
+        return Map.of("notified", true);
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The REST API works the same way. Completing a job is one call, which is also how an operator lets an instance pass a listener that no worker serves yet.
+
+```bash title="Completing a listener's job over REST"
+curl -X POST http://localhost:8080/v1/jobs/5000000000000000047/complete \
+  -H 'Content-Type: application/json' \
+  -d '{"variables": {"notified": true}}'
+```
+
+Three rules keep listeners predictable:
+
+- A listener's job cannot throw a BPMN error. A failure with an error code is answered `400` and the job stays as it was.
+- A listener's job is for external workers only. It is never handed to a task handler registered inside the engine.
+- `type`, `retries` and `retryBackoff` are literals. FEEL expressions are refused, so that creating a listener's job can never fail on an expression.
+
+## Where the variables go
+
+Every job of the element sees the variables of the instance, the results of the input mappings, and what the earlier jobs of the element were completed with. Where a job's own variables go afterwards depends on the event type.
+
+<div className={styles.vt}>
+
+| Completed job | Its variables |
+| --- | --- |
+| A `start` listener | Stay local to the element. The later start listeners and the element's own job receive them. They reach the instance only where an output mapping names them, as `=reserved` does above. |
+| An `end` listener | Are written to the instance, all of them, under their own names. The later end listeners of the element see them. |
+
+</div>
+
+An end listener runs after the output mappings, so no mapping could name its result. It is the one place where a job writes to the instance without an output mapping.
+
+## In the designer and on a running instance
+
+The properties panel of the designer has an **Execution listeners** group on every element that runs them. It offers what the engine accepts and flags the rest before you deploy: a start event offers End only, a FEEL expression in Type is flagged, and so are two listeners of one event type with the same job type.
+
+<figure className={styles.shot}>
+  <div className={styles.frame}><img src={designerShot} width="2560" height="1440" loading="lazy" alt="ZenBPM designer with the service task Ship order selected. The properties panel lists four execution listeners: Start reserve-stock, Start check-credit, End notify-customer and End archive-order. The third is expanded and shows the fields Event type, Type and Retries." /></div>
+  <figcaption>The designer with Ship order selected. Each listener is listed by its event type and job type; the open one shows its three fields.</figcaption>
+</figure>
+
+On a running instance, a task that waits at a listener looks like any active element. The **Jobs** tab says which listener it waits for. Every listener job carries a Start listener or End listener chip, and the element's own job carries none.
+
+<figure className={styles.shot}>
+  <div className={styles.frame}><img src={instanceShot} width="2960" height="2632" loading="lazy" alt="ZenBPM process instance page. The diagram shows Ship order as the active element. The Jobs tab lists five jobs: notify-customer with an End listener chip in state Active, ship-order completed, check-credit and reserve-stock with Start listener chips completed, and order-started of the start event with an End listener chip completed." /></div>
+  <figcaption>An instance of the demo process, running on demo data. Both start listeners and the task's own job are completed, and the first end listener waits for a worker.</figcaption>
+</figure>
+
+<div className={styles.duoWrap}>
+  <div className={styles.duo}>
+    <figure className={styles.shot}>
+      <div className={styles.frame}><img src={completeJobShot} width="1200" height="1268" loading="lazy" alt="The Complete Job dialog for the job of an end execution listener, with a note that its variables are written to the instance without an output mapping, and a JSON editor for the variables." /></div>
+    </figure>
+    <p>Operators can complete or fail a listener's job from the same table. The dialogs speak in the listener's terms: completing an end listener's job says where its variables go, and failing one offers no error code, because a listener cannot throw a BPMN error.</p>
+  </div>
+</div>
+
+## When a listener fails
+
+A failure without an error code spends the retries of the job, as for every job. When they are gone, an incident stands on the listener's element, and resolving it hands the job out again.
+
+Resolving goes on where the element stood. A listener whose job was completed never runs again for the same token in the element, whichever step failed: a listener's job, the element's own job, or the creation of the next job. Your `reserve-stock` worker is not asked to reserve a second time because `notify-customer` failed later. This differs from Camunda&nbsp;8, which [runs the earlier listeners of the same event type again](https://docs.camunda.io/docs/components/concepts/execution-listeners/) after an expression fails to evaluate, even those that completed.
+
+<figure className={styles.shot}>
+  <div className={styles.failFrame}>
+    <img src={incidentDiagramShot} width="1100" height="320" loading="lazy" alt="Diagram of the demo process. Ship order is active and carries a red incident badge and a green badge with the count 1." />
+    <img src={incidentJobsShot} width="2960" height="618" loading="lazy" alt="Jobs tab of the same instance. The Incidents tab shows the count 1. The job notify-customer with an End listener chip is in state Failed with 0 retries and 2 failed; the job ship-order below it is completed." />
+  </div>
+  <figcaption>The end listener <code>notify-customer</code> has spent its retries. The incident stands on Ship order, and the jobs before it stay completed.</figcaption>
+</figure>
+
+The same holds when a node goes down. The feature ships with cluster tests that kill the partition leader in the middle of a chain of start listeners and of a chain of end listeners. They check that no job is created twice and that the variables survive.
+
+## Coming from Camunda&nbsp;8 {#coming-from-camunda-8}
+
+The compatibility is deliberate and partial. This is what happens to the listeners of a model drawn for Camunda&nbsp;8.
+
+<div className={styles.compatWrap}>
+  <ul className={styles.compat}>
+    <li><span className={`${styles.verdict} ${styles.vRun}`}>Runs</span><b><code>start</code> and <code>end</code> on a service, send or user task</b><span className={styles.d}>Also on a business rule task with a task definition and on an intermediate event that throws a message.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vRun}`}>Runs</span><b><code>end</code> on a start event of the process</b><span className={styles.d}>For a none, timer or message start event, however the process is started. A start event takes end listeners only, as in Camunda&nbsp;8.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vRun}`}>Runs</span><b>Several listeners of one event type</b><span className={styles.d}>In the order of the model, one job at a time. Two of them need different job types.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vRun}`}>Runs</span><b>The <code>zeebe:</code> prefix, or any other</b><span className={styles.d}>Listeners are read in every namespace.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A listener on any other element</b><span className={styles.d}>Gateways, sub-processes and their start events, call activities, receive and manual tasks, business rule tasks that call a decision, end, catch, link and boundary events.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A listener on a multi-instance activity, <code>beforeAll</code> included</b><span className={styles.d}>Multi-instance activities run no listeners.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>Task listeners</b><span className={styles.d}>Every <code>taskListeners</code> element, on any element.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A FEEL expression in <code>type</code> or <code>retries</code></b><span className={styles.d}>Both are literals in ZenBPM.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vDiff}`}>Differs</span><b>Resolving an incident</b><span className={styles.d}>Listeners whose jobs were completed do not run again.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vSkip}`}>Ignored</span><b>Listeners on the <code>&lt;process&gt;</code> element, <code>cancel</code> included</b><span className={styles.d}>ZenBPM supports no process listeners. They are deployed and never run.</span></li>
+  </ul>
+</div>
+
+A refused deployment is answered `400` with a message that names the element, so no listener is dropped silently, except listeners on the `<process>` element: ZenBPM supports no process listeners and deploys them without ever running them. Look for those before you move a model.
+
+If you need listeners on an element that ZenBPM refuses, raise a request on our [GitHub board](https://github.com/pbinitiative/zenbpm/issues).
+
+:::warning[Upgrading an existing ZenBPM]
+
+Earlier versions deployed execution listeners and silently never ran them. From v1.11.0 they run, in instances that are already running too. Before you upgrade, search your deployed definitions for `executionListener` and start a worker for every listener `type` you find. [Plan a cluster upgrade](/reference/bpmn/execution-listeners#upgrading-a-cluster) so that no two versions run side by side while a token can reach a task with listeners. The reference page has the [full upgrade notes](/reference/bpmn/execution-listeners#definitions-deployed-before), and the [release notes](/blog/zenbpm-1-11) list the other changes in 1.11.
+
+:::
+
+## Coming from Camunda&nbsp;7 {#coming-from-camunda-7}
+
+Camunda&nbsp;7 listeners are Java classes, delegate expressions, expressions or scripts that run inside the engine. ZenBPM runs no code of yours inside the engine, so a deployment refuses a listener in the shape of Camunda&nbsp;7. Move its logic into a worker and declare it as a `zenbpm:` listener, as in the XML above. The [Camunda&nbsp;7 guide](/compare/camunda-7) covers the rest of the move. If your process code uses VanillaBP, the [ZenBPM adapter for VanillaBP](https://github.com/pbinitiative/zenbpm-vanillabp-adapter) moves it over without changes to the business code.
+
+## Try it
+
+<div className={styles.steps}>
+
+1. Start the engine. REST answers on port 8080 and gRPC on 9090.
+2. Deploy a model that carries listeners, from the designer or over the REST API.
+3. Start a worker for every listener `type`. An instance waits at a listener until its job is completed.
+
+</div>
+
+```bash title="Run ZenBPM"
+docker run -d -p 8080:8080 -p 9090:9090 --name zenbpm ghcr.io/pbinitiative/zenbpm
+```
+
+<div className={styles.links}>
+  <Link className={styles.go} to="/reference/bpmn/execution-listeners">Read the docs</Link>
+  <Link to="https://github.com/pbinitiative/zenbpm">Engine on GitHub</Link>
+  <Link to="https://github.com/pbinitiative/zenbpm-ui">UI on GitHub</Link>
+</div>
+
+<div className={styles.footnote}>
+  <p>ZenBPM is a BPMN 2.0 engine written in Go, maintained by the Process Builders Initiative. The engine is licensed under AGPL-3.0-or-later with a commercial option; the UI is MIT.</p>
+  <p>The screenshots show the ZenBPM UI running on demo data. Camunda and Zeebe are trademarks of their owner; this page describes compatibility as documented in the ZenBPM reference.</p>
+</div>
