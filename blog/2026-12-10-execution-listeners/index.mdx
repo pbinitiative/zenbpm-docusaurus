@@ -39,27 +39,7 @@ Typical uses sit around a task rather than in it: writing an audit record when a
 You declare it where Camunda&nbsp;8 does: under `extensionElements`, with an `eventType` and a job `type`. ZenBPM reads listeners in every namespace, so `zeebe:executionListeners` and `zenbpm:executionListeners` work alike, and a model drawn for Camunda&nbsp;8 keeps its listeners.
 
 <Tabs>
-  <TabItem value="zeebe" label="zeebe:" default>
-
-```xml title="The service task of the demo process"
-<bpmn:serviceTask id="ShipOrder" name="Ship order">
-  <bpmn:extensionElements>
-    <zeebe:taskDefinition type="ship-order" />
-    <zeebe:executionListeners>
-      <zeebe:executionListener eventType="start" type="reserve-stock" />
-      <zeebe:executionListener eventType="start" type="check-credit" />
-      <zeebe:executionListener eventType="end" type="notify-customer" retries="2" />
-      <zeebe:executionListener eventType="end" type="archive-order" />
-    </zeebe:executionListeners>
-    <zeebe:ioMapping>
-      <zeebe:output source="=reserved" target="stockReserved" />
-    </zeebe:ioMapping>
-  </bpmn:extensionElements>
-</bpmn:serviceTask>
-```
-
-  </TabItem>
-  <TabItem value="zenbpm" label="zenbpm:">
+  <TabItem value="zenbpm" label="zenbpm:" default>
 
 ```xml title="The service task of the demo process"
 <bpmn:serviceTask id="ShipOrder" name="Ship order">
@@ -74,6 +54,26 @@ You declare it where Camunda&nbsp;8 does: under `extensionElements`, with an `ev
     <zenbpm:ioMapping>
       <zenbpm:output source="=reserved" target="stockReserved" />
     </zenbpm:ioMapping>
+  </bpmn:extensionElements>
+</bpmn:serviceTask>
+```
+
+  </TabItem>
+  <TabItem value="zeebe" label="zeebe:">
+
+```xml title="The service task of the demo process"
+<bpmn:serviceTask id="ShipOrder" name="Ship order">
+  <bpmn:extensionElements>
+    <zeebe:taskDefinition type="ship-order" />
+    <zeebe:executionListeners>
+      <zeebe:executionListener eventType="start" type="reserve-stock" />
+      <zeebe:executionListener eventType="start" type="check-credit" />
+      <zeebe:executionListener eventType="end" type="notify-customer" retries="2" />
+      <zeebe:executionListener eventType="end" type="archive-order" />
+    </zeebe:executionListeners>
+    <zeebe:ioMapping>
+      <zeebe:output source="=reserved" target="stockReserved" />
+    </zeebe:ioMapping>
   </bpmn:extensionElements>
 </bpmn:serviceTask>
 ```
@@ -233,7 +233,7 @@ The compatibility is deliberate and partial. This is what happens to the listene
     <li><span className={`${styles.verdict} ${styles.vRun}`}>Runs</span><b>Several listeners of one event type</b><span className={styles.d}>In the order of the model, one job at a time. Two of them need different job types.</span></li>
     <li><span className={`${styles.verdict} ${styles.vRun}`}>Runs</span><b>The <code>zeebe:</code> prefix, or any other</b><span className={styles.d}>Listeners are read in every namespace.</span></li>
     <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A listener on any other element</b><span className={styles.d}>Gateways, sub-processes and their start events, call activities, receive and manual tasks, business rule tasks that call a decision, end, catch, link and boundary events.</span></li>
-    <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A listener on a multi-instance activity, <code>beforeAll</code> included</b><span className={styles.d}>Multi-instance activities run no listeners yet.</span></li>
+    <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A listener on a multi-instance activity, <code>beforeAll</code> included</b><span className={styles.d}>Multi-instance activities run no listeners.</span></li>
     <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>Task listeners</b><span className={styles.d}>Every <code>taskListeners</code> element, on any element.</span></li>
     <li><span className={`${styles.verdict} ${styles.vNo}`}>Refused</span><b>A FEEL expression in <code>type</code> or <code>retries</code></b><span className={styles.d}>Both are literals in ZenBPM.</span></li>
     <li><span className={`${styles.verdict} ${styles.vDiff}`}>Differs</span><b>Resolving an incident</b><span className={styles.d}>Listeners whose jobs were completed do not run again.</span></li>
@@ -243,7 +243,7 @@ The compatibility is deliberate and partial. This is what happens to the listene
 
 A refused deployment is answered `400` with a message that names the element, so no listener is dropped silently, except listeners on the `<process>` element: ZenBPM supports no process listeners and deploys them without ever running them. Look for those before you move a model.
 
-If your models need listeners on an element ZenBPM refuses today, [tell us on GitHub](https://github.com/pbinitiative/zenbpm/issues) which one you need next.
+If you need listeners on an element that ZenBPM refuses, raise a request on our [GitHub board](https://github.com/pbinitiative/zenbpm/issues).
 
 :::warning[Upgrading an existing ZenBPM]
 
@@ -253,7 +253,7 @@ Earlier versions deployed execution listeners and silently never ran them. From 
 
 ## Coming from Camunda&nbsp;7 {#coming-from-camunda-7}
 
-Camunda&nbsp;7 listeners are Java classes, delegate expressions, expressions or scripts that run inside the engine. ZenBPM runs no code of yours inside the engine, so a deployment refuses a listener in the shape of Camunda&nbsp;7. Move its logic into a worker and declare it as a `zeebe:` or `zenbpm:` listener, as in the XML above. The [Camunda&nbsp;7 guide](/compare/camunda-7) covers the rest of the move. If your process code uses VanillaBP, the [ZenBPM adapter for VanillaBP](https://github.com/pbinitiative/zenbpm-vanillabp-adapter) moves it over without changes to the business code.
+Camunda&nbsp;7 listeners are Java classes, delegate expressions, expressions or scripts that run inside the engine. ZenBPM runs no code of yours inside the engine, so a deployment refuses a listener in the shape of Camunda&nbsp;7. Move its logic into a worker and declare it as a `zenbpm:` listener, as in the XML above. The [Camunda&nbsp;7 guide](/compare/camunda-7) covers the rest of the move. If your process code uses VanillaBP, the [ZenBPM adapter for VanillaBP](https://github.com/pbinitiative/zenbpm-vanillabp-adapter) moves it over without changes to the business code.
 
 ## Try it
 
