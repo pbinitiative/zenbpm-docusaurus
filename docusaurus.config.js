@@ -210,7 +210,7 @@ module.exports = {
           position: 'left',
         },
         {
-          href: 'https://forum.pbinitiative.org/',
+          href: 'https://github.com/orgs/pbinitiative/discussions',
           label: 'Forum',
           position: 'right',
         },
@@ -241,7 +241,7 @@ module.exports = {
         {
           title: 'Community',
           items: [
-            { label: 'Forum', href: 'https://forum.pbinitiative.org/' },
+            { label: 'Forum', href: 'https://github.com/orgs/pbinitiative/discussions' },
             { label: 'GitHub', href: 'https://github.com/pbinitiative/zenbpm' },
             { label: 'LinkedIn', href: 'https://www.linkedin.com/company/process-builders-initiative' },
           ],
