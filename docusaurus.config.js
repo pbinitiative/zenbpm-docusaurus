@@ -211,7 +211,7 @@ module.exports = {
         },
         {
           href: 'https://github.com/orgs/pbinitiative/discussions',
-          label: 'Forum',
+          label: 'Discussions',
           position: 'right',
         },
         {
@@ -225,7 +225,7 @@ module.exports = {
         },
       ],
     },
-    // Links back to the organisation behind ZenBPM, the forum and the source code.
+    // Links back to the organisation behind ZenBPM, the discussions and the source code.
     footer: {
       style: 'dark',
       links: [
@@ -241,7 +241,7 @@ module.exports = {
         {
           title: 'Community',
           items: [
-            { label: 'Forum', href: 'https://github.com/orgs/pbinitiative/discussions' },
+            { label: 'Discussions', href: 'https://github.com/orgs/pbinitiative/discussions' },
             { label: 'GitHub', href: 'https://github.com/pbinitiative/zenbpm' },
             { label: 'LinkedIn', href: 'https://www.linkedin.com/company/process-builders-initiative' },
           ],
