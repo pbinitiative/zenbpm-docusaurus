@@ -9,7 +9,7 @@ sidebar_label: Introduction
 
 ZenBPM is a next-generation, open-source Business Process Management (BPM) engine written in Go. It executes BPMN 2.0 processes and DMN decisions, runs as a server with REST and gRPC APIs, and stores its state durably in rqlite. It is dual-licensed under AGPL-3.0-or-later or a commercial Enterprise license.
 
-ZenBPM is developed in the open by [Process Builders Initiative](https://pbinitiative.org/), a Czech non-profit association.
+ZenBPM is developed in the open by [Process Builders Initiative](https://pbinitiative.org/), an international non-profit association registered in Czechia.
 
 It provides a lightweight, cloud-ready platform for defining, deploying, and executing business processes with minimal overhead and maximum flexibility.
 

@@ -250,7 +250,7 @@ module.exports = {
           title: 'Process Builders Initiative',
           items: [
             { label: 'About PBI', href: 'https://pbinitiative.org/about-us' },
-            { label: 'Get involved', href: 'https://pbinitiative.org/collaborative-opportunities' },
+            { label: 'Get involved', href: 'https://pbinitiative.org/get-involved' },
             { label: 'Contact', href: 'https://pbinitiative.org/contact-us' },
           ],
         },

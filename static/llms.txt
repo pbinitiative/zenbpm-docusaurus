@@ -2,7 +2,7 @@
 
 > ZenBPM is an open-source BPMN 2.0 and DMN engine written in Go. It runs as a server with REST and gRPC APIs, stores its state in rqlite, and is released under AGPL-3.0-or-later, with an enterprise license available.
 
-Workers pick up jobs over gRPC or REST, with retries, backoff and locks. Go and Java clients are available. Version 1.0 (February 2026) was the first stable release. ZenBPM is developed by Process Builders Initiative, a Czech non-profit association (https://pbinitiative.org/).
+Workers pick up jobs over gRPC or REST, with retries, backoff and locks. Go and Java clients are available. Version 1.0 (February 2026) was the first stable release. ZenBPM is developed by Process Builders Initiative, an international non-profit association registered in Czechia (https://pbinitiative.org/).
 
 ## Docs
 - [Introduction](https://zenbpm.pbinitiative.org/): what ZenBPM is and how to run it
