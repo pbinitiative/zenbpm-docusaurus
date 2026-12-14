@@ -78,7 +78,7 @@ ZenBPM is a good fit when you want:
 
 It isn't the right choice yet when you need:
 
-- BPMN elements that ZenBPM 1.10 doesn't support: signal, escalation, conditional and compensation events, script tasks, loop markers, ad-hoc sub-processes and complex gateways ([supported elements](/reference/bpmn/supported-elements/))
+- BPMN elements that ZenBPM doesn't support: signal, escalation, conditional and compensation events, script tasks, loop markers, ad-hoc sub-processes and complex gateways ([supported elements](/reference/bpmn/supported-elements/))
 - case management with CMMN
 - authentication or TLS in the engine itself: its REST and gRPC APIs need a gateway, ingress or service mesh in front of them ([FAQ](/faq#how-are-the-rest-and-grpc-apis-secured))
 - multi-tenancy
