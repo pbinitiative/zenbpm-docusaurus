@@ -13,7 +13,7 @@ ZenBPM is an open-source Business Process Management (BPM) engine written in Go.
 
 ### Is ZenBPM stable?
 
-ZenBPM 1.0, released in February 2026, was the first stable version. A new minor version has followed about once a month since, and the current release is 1.10, from November 2026. The [release notes](/blog/tags/release) list what changed in each version.
+ZenBPM 1.0, released in February 2026, was the first stable version. A new minor version has followed about once a month since, and the current release is 1.11, from December 2026. The [release notes](/blog/tags/release) list what changed in each version.
 
 ### Is ZenBPM a fork of Camunda?
 
@@ -43,7 +43,7 @@ Yes. ZenBPM is open source under the GNU Affero General Public License v3.0 or l
 
 ### Which BPMN elements does ZenBPM support?
 
-ZenBPM 1.10 supports:
+ZenBPM supports:
 
 - **Events:** none, message and timer start events; message, timer and link intermediate events; message, timer and error boundary events; none, message and error end events
 - **Tasks:** service, user, business rule, send, receive and manual tasks
@@ -128,7 +128,7 @@ ZenBPM exposes Prometheus metrics, sends OpenTelemetry traces over OTLP, and has
 
 ### How are the REST and gRPC APIs secured?
 
-ZenBPM 1.10 doesn't authenticate callers or encrypt traffic on its REST and gRPC APIs. Run it on a private network and put an API gateway, ingress or service mesh in front of it for TLS and access control; the client libraries can connect over TLS. Keep the operational endpoints under `/system`, such as backup, restore and status, reachable only by operators.
+ZenBPM doesn't authenticate callers or encrypt traffic on its REST and gRPC APIs. Run it on a private network and put an API gateway, ingress or service mesh in front of it for TLS and access control; the client libraries can connect over TLS. Keep the operational endpoints under `/system`, such as backup, restore and status, reachable only by operators.
 
 ### Does ZenBPM support multi-tenancy?
 
