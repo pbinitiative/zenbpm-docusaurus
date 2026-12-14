@@ -57,7 +57,7 @@ module.exports = {
             isAccessibleForFree: true,
             releaseNotes: 'https://zenbpm.pbinitiative.org/blog/tags/release',
             publisher: { '@id': 'https://pbinitiative.org/#organization' },
-            sameAs: ['https://github.com/pbinitiative/zenbpm'],
+            sameAs: ['https://zenbpm.org/', 'https://github.com/pbinitiative/zenbpm'],
           },
           {
             '@type': 'SoftwareSourceCode',
@@ -210,6 +210,11 @@ module.exports = {
           position: 'left',
         },
         {
+          href: 'https://zenbpm.org/',
+          label: 'zenbpm.org',
+          position: 'right',
+        },
+        {
           href: 'https://github.com/orgs/pbinitiative/discussions',
           label: 'Discussions',
           position: 'right',
@@ -225,10 +230,16 @@ module.exports = {
         },
       ],
     },
-    // Links back to the organisation behind ZenBPM, the discussions and the source code.
+    // Links to the ZenBPM website, the organisation behind ZenBPM, the discussions and the source code.
     footer: {
       style: 'dark',
       links: [
+        {
+          title: 'ZenBPM',
+          items: [
+            { label: 'zenbpm.org', href: 'https://zenbpm.org/' },
+          ],
+        },
         {
           title: 'Docs',
           items: [
