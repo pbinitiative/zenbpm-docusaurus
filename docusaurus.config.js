@@ -57,7 +57,7 @@ module.exports = {
             isAccessibleForFree: true,
             releaseNotes: 'https://zenbpm.pbinitiative.org/blog/tags/release',
             publisher: { '@id': 'https://pbinitiative.org/#organization' },
-            sameAs: ['https://github.com/pbinitiative/zenbpm'],
+            sameAs: ['https://zenbpm.org/', 'https://github.com/pbinitiative/zenbpm'],
           },
           {
             '@type': 'SoftwareSourceCode',
