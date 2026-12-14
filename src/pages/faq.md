@@ -31,7 +31,7 @@ Then follow [Getting Started](/category/getting-started) to deploy a first proce
 
 ### Where can I ask questions?
 
-In [GitHub Discussions](https://github.com/pbinitiative/zenbpm/discussions). Report bugs in [GitHub Issues](https://github.com/pbinitiative/zenbpm/issues).
+On our [Discord server](https://discord.gg/tYjghKRMyX). Report bugs in [GitHub Issues](https://github.com/pbinitiative/zenbpm/issues).
 
 ## License
 

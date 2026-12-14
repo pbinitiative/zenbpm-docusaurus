@@ -34,5 +34,5 @@ Workers pick up jobs over gRPC or REST, with retries, backoff and locks. Go and 
 - Docker image: ghcr.io/pbinitiative/zenbpm
 
 ## Community
-- [Discussions](https://github.com/orgs/pbinitiative/discussions): questions and discussion
+- [Discord](https://discord.gg/tYjghKRMyX): questions and discussion
 - [Process Builders Initiative](https://pbinitiative.org/): the non-profit behind ZenBPM, and how to get involved
