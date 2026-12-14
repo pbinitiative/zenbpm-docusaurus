@@ -1,0 +1,8 @@
+{
+  "label": "Architecture",
+  "position": 1,
+  "link": {
+    "type": "generated-index",
+    "description": "How ZenBPM is built: the core engine, the API layer, rqlite storage and the Raft cluster that coordinates the nodes."
+  }
+}

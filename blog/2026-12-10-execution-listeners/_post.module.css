@@ -1,0 +1,302 @@
+/*
+ * Styles for the execution listeners post: the release badge, the framed
+ * screenshots, the numbered steps, the Camunda 8 verdict list and the links.
+ * Green is ZenBPM's brand colour, as in the UI screenshots.
+ */
+
+.palette {
+  --brand: #10bc69;
+  --brand-ink: #08733f;
+  --brand-tint: #e2f7ec;
+  --on-brand: #ffffff;
+  --danger: #cf2424;
+  --danger-tint: #fdeaea;
+  --amber: #8a5a00;
+  --amber-tint: #fdf2d8;
+  --line: var(--ifm-color-emphasis-300);
+  --muted: var(--ifm-color-emphasis-700);
+  --surface: var(--ifm-color-emphasis-100);
+  --ink: var(--ifm-font-color-base);
+  --on-ink: #ffffff;
+}
+
+:global(html[data-theme='dark']) .palette {
+  --on-ink: #1b1b1d;
+  --brand: #1fcf7a;
+  --brand-ink: #5fe5a3;
+  --brand-tint: #10321f;
+  --on-brand: #04140b;
+  --danger: #ff8080;
+  --danger-tint: #3a1616;
+  --amber: #f3c969;
+  --amber-tint: #33270c;
+}
+
+/* The release line above the summary. */
+.release {
+  composes: palette;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.release b {
+  font: 600 0.8rem/1 var(--ifm-font-family-monospace);
+  color: var(--brand-ink);
+  background: var(--brand-tint);
+  border-radius: 100px;
+  padding: 6px 10px;
+}
+
+/* Screenshots: a white matte in both themes, because the UI is light. */
+.shot {
+  composes: palette;
+  margin: 24px 0 28px;
+}
+
+.frame,
+.failFrame {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.frame img,
+.failFrame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.failFrame {
+  display: grid;
+}
+
+.failFrame img:first-child {
+  width: min(100%, 34rem);
+  margin: 10px auto 0;
+}
+
+.shot figcaption {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 10px 4px 0;
+}
+
+/* The dialog screenshot beside its paragraph; stacked in a narrow column. */
+.duoWrap {
+  container-type: inline-size;
+  margin: 28px 0;
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+}
+
+.duo .shot {
+  margin: 0;
+}
+
+.duo p {
+  margin: 0;
+}
+
+@container (max-width: 760px) {
+  .duo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@container (max-width: 520px) {
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Where the variables go: the first column stays on one line. */
+.vt table {
+  display: table;
+  width: 100%;
+}
+
+.vt th {
+  text-align: left;
+}
+
+.vt td:first-child {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* Numbered steps on a green line. */
+.steps {
+  composes: palette;
+}
+
+.steps ol {
+  counter-reset: s;
+  list-style: none;
+  padding: 0;
+  border-left: 2px solid var(--brand);
+  margin: 0 0 var(--ifm-spacing-vertical) 8px;
+}
+
+.steps li {
+  counter-increment: s;
+  position: relative;
+  padding-left: 34px;
+  margin: 0 0 10px;
+}
+
+/* Beats the theme's .markdown li + li spacing. */
+.steps ol > li + li {
+  margin-top: 0;
+}
+
+.steps li::before {
+  content: counter(s);
+  position: absolute;
+  left: -12px;
+  top: 0.1em;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: 700 0.72rem/22px var(--ifm-font-family-base);
+  text-align: center;
+}
+
+/* What happens to the listeners of a Camunda 8 model. */
+.compatWrap {
+  composes: palette;
+  container-type: inline-size;
+  margin: 20px 0;
+}
+
+.compat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.compatWrap .compat li {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+
+.verdict {
+  font: 700 0.66rem/1 var(--ifm-font-family-base);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-radius: 100px;
+  padding: 6px 0;
+  text-align: center;
+  margin-top: 0.2em;
+}
+
+.vRun {
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+}
+
+.vNo {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.vDiff {
+  background: var(--amber-tint);
+  color: var(--amber);
+}
+
+.vSkip {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.compat b {
+  font-weight: 500;
+}
+
+.d {
+  display: block;
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@container (min-width: 860px) {
+  .compatWrap .compat li {
+    grid-template-columns: 5.6rem minmax(0, 22rem) minmax(0, 1fr);
+  }
+
+  .d {
+    grid-column: 3;
+  }
+}
+
+/* Links at the end of the post. */
+.links {
+  composes: palette;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 22px 0 var(--ifm-spacing-vertical);
+}
+
+.links a {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  color: var(--ink);
+  background: var(--ifm-background-surface-color);
+}
+
+.links a:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.links a.go,
+.links a.go:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+/* License and trademark notes. */
+.footnote {
+  composes: palette;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.footnote p {
+  margin: 0 0 6px;
+}

@@ -48,3 +48,16 @@ img.bpmn-unsupported {
   opacity: 0.45;
   filter: grayscale(1);
 }
+
+/* Navbar: the logo carries the name, the title says which site this is. */
+.navbar__title {
+  font-weight: 400;
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* From the desktop breakpoint up to 1100px the navbar items need the room, so the logo stands alone. */
+@media (min-width: 997px) and (max-width: 1099.98px) {
+  .navbar__title {
+    display: none;
+  }
+}

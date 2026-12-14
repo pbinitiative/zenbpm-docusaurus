@@ -23,14 +23,78 @@ const redocSpecs = [
   })),
 ];
 
+const baseUrl = process.env.BASE_URL || '/';
+
 module.exports = {
   title: 'ZenBPM',
   staticDirectories: ['openapi', 'proto', 'static'],
   url: process.env.SITE_URL || 'http://localhost:3000',
-  baseUrl:  process.env.BASE_URL || '/',
+  baseUrl,
   onBrokenLinks: 'throw',
   onBrokenAnchors: currentDocsLinkCheck ? 'throw' : 'warn',
   onBrokenMarkdownLinks: currentDocsLinkCheck ? 'throw' : 'warn',
+
+  // Describes ZenBPM to search engines and AI tools as schema.org JSON-LD, on every page.
+  // The @id values match the JSON-LD on pbinitiative.org, so both sites describe one product
+  // published by one organisation. The version comes from versions.json.
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: { type: 'application/ld+json' },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'SoftwareApplication',
+            '@id': 'https://zenbpm.pbinitiative.org/#software',
+            name: 'ZenBPM',
+            description: 'Open-source BPMN 2.0 and DMN engine written in Go. Runs as a server with REST and gRPC APIs, with Go and Java client libraries and durable storage on rqlite.',
+            url: 'https://zenbpm.pbinitiative.org/',
+            applicationCategory: 'DeveloperApplication',
+            applicationSubCategory: 'BPMN and DMN process engine',
+            ...(versions[0] ? { softwareVersion: versions[0].replace(/^v/, '') } : {}),
+            license: 'https://spdx.org/licenses/AGPL-3.0-or-later.html',
+            isAccessibleForFree: true,
+            releaseNotes: 'https://zenbpm.pbinitiative.org/blog/tags/release',
+            publisher: { '@id': 'https://pbinitiative.org/#organization' },
+            sameAs: ['https://zenbpm.org/', 'https://github.com/pbinitiative/zenbpm'],
+          },
+          {
+            '@type': 'SoftwareSourceCode',
+            '@id': 'https://github.com/pbinitiative/zenbpm#code',
+            name: 'ZenBPM source code',
+            codeRepository: 'https://github.com/pbinitiative/zenbpm',
+            programmingLanguage: 'Go',
+            license: 'https://spdx.org/licenses/AGPL-3.0-or-later.html',
+            targetProduct: { '@id': 'https://zenbpm.pbinitiative.org/#software' },
+            publisher: { '@id': 'https://pbinitiative.org/#organization' },
+          },
+          {
+            '@type': 'NGO',
+            '@id': 'https://pbinitiative.org/#organization',
+            name: 'Process Builders Initiative',
+            alternateName: 'PBI',
+            url: 'https://pbinitiative.org/',
+          },
+        ],
+      }),
+    },
+    // Browser and phone icons: the green dot on a near-black tile. The .ico holds
+    // 16, 32 and 48 px for browsers without SVG icons; sizes="32x32" keeps the
+    // others on the SVG.
+    {
+      tagName: 'link',
+      attributes: { rel: 'icon', href: `${baseUrl}favicon.ico`, sizes: '32x32' },
+    },
+    {
+      tagName: 'link',
+      attributes: { rel: 'icon', href: `${baseUrl}img/favicon.svg`, type: 'image/svg+xml' },
+    },
+    {
+      tagName: 'link',
+      attributes: { rel: 'apple-touch-icon', href: `${baseUrl}apple-touch-icon.png` },
+    },
+  ],
 
   presets: [
     [
@@ -95,8 +159,10 @@ module.exports = {
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
-          // API references of older versions duplicate the current one.
-          ignorePatterns: ['/openapi-api-v*'],
+          // The released API reference is the docs page /static/openapi.
+          // /openapi-api shows the next, unreleased version, and the
+          // /openapi-api-v* pages repeat released or older versions.
+          ignorePatterns: ['/openapi-api', '/openapi-api-v*'],
         },
       },
     ],
@@ -118,7 +184,15 @@ module.exports = {
     // Link-preview image for LinkedIn, Slack, X and search results (1200×630).
     image: 'img/zenbpm-social-card.png',
     navbar: {
-      title: 'ZenBPM Documentation',
+      // The logo is the ZenBPM UI's: the green dot and the name in Host Grotesk Bold.
+      title: 'Documentation',
+      logo: {
+        alt: 'ZenBPM',
+        src: 'img/logo.svg',
+        srcDark: 'img/logo-dark.svg',
+        width: 83,
+        height: 32,
+      },
       items: [
         {
           to: '/blog',
@@ -126,10 +200,73 @@ module.exports = {
           position: 'left',
         },
         {
+          to: '/compare',
+          label: 'Compare',
+          position: 'left',
+        },
+        {
+          to: '/faq',
+          label: 'FAQ',
+          position: 'left',
+        },
+        {
+          href: 'https://zenbpm.org/',
+          label: 'zenbpm.org',
+          position: 'right',
+        },
+        {
+          href: 'https://discord.gg/tYjghKRMyX',
+          label: 'Discord',
+          position: 'right',
+        },
+        {
+          href: 'https://pbinitiative.org/',
+          label: 'Process Builders Initiative',
+          position: 'right',
+        },
+        {
           type: 'docsVersionDropdown',
           position: 'right',
         },
       ],
+    },
+    // Links to the ZenBPM website, the organisation behind ZenBPM, the Discord server and the source code.
+    footer: {
+      style: 'dark',
+      links: [
+        {
+          title: 'ZenBPM',
+          items: [
+            { label: 'zenbpm.org', href: 'https://zenbpm.org/' },
+          ],
+        },
+        {
+          title: 'Docs',
+          items: [
+            { label: 'Getting started', to: '/category/getting-started' },
+            { label: 'Compare', to: '/compare' },
+            { label: 'FAQ', to: '/faq' },
+            { label: 'Release notes', to: '/blog/tags/release' },
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            { label: 'Discord', href: 'https://discord.gg/tYjghKRMyX' },
+            { label: 'GitHub', href: 'https://github.com/pbinitiative/zenbpm' },
+            { label: 'LinkedIn', href: 'https://www.linkedin.com/company/process-builders-initiative' },
+          ],
+        },
+        {
+          title: 'Process Builders Initiative',
+          items: [
+            { label: 'About PBI', href: 'https://pbinitiative.org/about-us' },
+            { label: 'Get involved', href: 'https://pbinitiative.org/get-involved' },
+            { label: 'Contact', href: 'https://pbinitiative.org/contact-us' },
+          ],
+        },
+      ],
+      copyright: `© ${new Date().getFullYear()} Process Builders Initiative, z.s.`,
     },
     docs: {
       sidebar: {

@@ -1,5 +1,5 @@
 ---
-title: "ZenBPM: open-source BPMN and DMN engine in Go"
+title: "Open-source BPMN and DMN engine in Go"
 description: "ZenBPM is an open-source BPMN 2.0 and DMN engine written in Go, with REST and gRPC APIs, Go and Java clients, and durable storage on rqlite."
 sidebar_position: 1
 sidebar_label: Introduction
@@ -9,9 +9,13 @@ sidebar_label: Introduction
 
 ZenBPM is a next-generation, open-source Business Process Management (BPM) engine written in Go. It executes BPMN 2.0 processes and DMN decisions, runs as a server with REST and gRPC APIs, and stores its state durably in rqlite. It is dual-licensed under AGPL-3.0-or-later or a commercial Enterprise license.
 
+ZenBPM is developed in the open by [Process Builders Initiative](https://pbinitiative.org/), an international non-profit association registered in Czechia.
+
 It provides a lightweight, cloud-ready platform for defining, deploying, and executing business processes with minimal overhead and maximum flexibility.
 
 ZenBPM 1.0, released in February 2026, was the first stable version. The [release notes](pathname:///blog/tags/release) list what changed in each version since.
+
+Weighing ZenBPM against other engines? [How ZenBPM compares](pathname:///compare) sets it next to Camunda 8, the Camunda 7 forks, Flowable and Temporal, and the [FAQ](pathname:///faq) answers common questions.
 
 ## What is BPMN?
 
