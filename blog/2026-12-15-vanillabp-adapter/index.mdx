@@ -2,7 +2,6 @@
 slug: vanillabp-adapter
 date: 2026-12-15T08:00:00Z
 title: Change your process engine with a configuration change, not a rewrite
-title_meta: Move to ZenBPM with the VanillaBP adapter
 description: "The ZenBPM adapter for VanillaBP lets Java applications move from Camunda 7 or Camunda 8 to ZenBPM without changing business code, with both engines running side by side."
 image: ./vanillabp-architecture.png
 authors: [zenbpm-team]
@@ -19,7 +18,7 @@ With the adapter, VanillaBP users gain ZenBPM as one more engine, next to Camund
 
 - **If you run VanillaBP on Camunda 7 or Camunda 8:** add the adapter, add ZenBPM versions of your BPMN models and reorder one configuration list. Your Java code stays as it is, and running workflows finish on the old engine while new ones start on ZenBPM.
 - **If you run Camunda without VanillaBP:** adopt VanillaBP on your current engine first, then switch. The migration section below shows both steps.
-- **If you are evaluating ZenBPM:** [adapter 2.0.0](https://github.com/pbinitiative/zenbpm-vanillabp-adapter) is on Maven Central under the MIT license, for Spring Boot and Quarkus. The known gaps are listed near the end.
+- **If you are evaluating ZenBPM:** [adapter 2.0.0](https://github.com/pbinitiative/zenbpm-vanillabp-adapter) is on Maven Central under the MIT license, for Spring Boot and Quarkus, including Quarkus native images. Its wiki lists the [current limits](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki/Deviations).
 
 ## Why process code should not be tied to one engine
 
@@ -79,12 +78,6 @@ What this gives you:
 - **Readable contracts.** Task, message and attribute names in the BPMN form the contract with the code. By default, a task definition carries the name of the method that runs it.
 
 Adapters for Camunda 7, Camunda 8, CIB seven and Operaton are already on Maven Central. Start with the [VanillaBP GitHub organization](https://github.com/vanillabp), the [SPI wiki](https://github.com/vanillabp/spi-for-java/wiki) for the programming model, and the [application setup wiki](https://github.com/vanillabp/adapter-platform-integration/wiki).
-
-## What the adapter does
-
-The [ZenBPM adapter for VanillaBP](https://github.com/pbinitiative/zenbpm-vanillabp-adapter) runs a VanillaBP application's workflows on ZenBPM, without any dependency on the ZenBPM API in the business code. We build and maintain it as the ZenBPM maintainers. It is MIT-licensed and implements the complete VanillaBP 2 adapter SPI.
-
-The adapter works with Spring Boot and Quarkus, including Quarkus native images. It deploys your BPMN and DMN files, starts workflows, runs your `@WorkflowTask` methods for the engine's jobs, and handles user tasks and message correlation. The [adapter wiki](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki) has the details.
 
 ## Getting started on Spring Boot
 
@@ -206,19 +199,6 @@ If your application calls the Camunda API directly, adopt VanillaBP on the engin
 The [VanillaBP blueprints](https://github.com/vanillabp-blueprints) are complete example applications to learn from. Camunda 8 teams have a head start: their models already use job types and external job workers, the same concepts ZenBPM uses.
 
 If you would rather not add VanillaBP, you can call ZenBPM directly through its [Java client](/static/client-libraries). In that case, you rewrite the integration code for ZenBPM and handle the workflows still running on the old engine yourself.
-
-## Known gaps
-
-Some VanillaBP behavior depends on engine features that ZenBPM does not have yet. These are the gaps you are most likely to meet:
-
-- **No tenants.** The default `name-clash-avoidance: by-adapter` is refused at deployment; use `use-prefix` or `none`.
-- **No authentication or TLS** between the adapter and the engine yet, so run both inside a trusted network.
-- **User tasks are polled,** every five seconds by default, not pushed.
-- **No business key** on workflows that the engine starts itself, by a timer or a message.
-- **Repeated deliveries are possible.** The engine does not deduplicate messages, and a change of partition leader hands out waiting jobs again.
-- **Cancelled workflows** are not reported to the application.
-
-The [Deviations](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/wiki/Deviations) page in the adapter wiki describes each gap in detail.
 
 ## Try it and tell us what you think
 
