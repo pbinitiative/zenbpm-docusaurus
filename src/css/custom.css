@@ -54,3 +54,10 @@ img.bpmn-unsupported {
   font-weight: 400;
   color: var(--ifm-color-emphasis-700);
 }
+
+/* From the desktop breakpoint up to 1100px the navbar items need the room, so the logo stands alone. */
+@media (min-width: 997px) and (max-width: 1099.98px) {
+  .navbar__title {
+    display: none;
+  }
+}
