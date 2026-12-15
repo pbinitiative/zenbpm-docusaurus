@@ -28,6 +28,8 @@ Each of these choices is reasonable on its own. Together, they turn a change of 
 
 For many teams, that bill is now due. Camunda 7 Community Edition reached end of life in October 2025, with 7.24 as its [final release on 14 October 2025](https://forum.camunda.io/t/camunda-7-community-end-of-life-eol-clarification/60208). The Enterprise Edition [receives security patches until April 2030](https://camunda.com/blog/2025/02/camunda-7-enterprise-end-of-life-extension/), which buys time but does not remove the need to move.
 
+CIB seven and Operaton continue the Camunda 7 engine. ZenBPM is a new engine, and [How ZenBPM compares](/compare) sets it next to them.
+
 The way out is to keep business code independent of the engine's API, so that choosing an engine becomes a deployment decision. That is the job VanillaBP was built for.
 
 ## VanillaBP: one API, many engines
@@ -181,7 +183,7 @@ vanillabp:
 
 One rule applies throughout: never rename an adapter id while workflows are running. VanillaBP stores the id in its outbox, its delivery log and its cache, so a renamed adapter would know nothing about its own workflows.
 
-The VanillaBP project shows the whole approach in the video [Migrating to another BPMS as a configuration change](https://www.youtube.com/watch?v=gLzGIpQrXG8). One Quarkus application holds adapters for Camunda 7, Camunda 8, CIB seven, Operaton and ZenBPM. Each restart sends new orders to the next engine, while older orders finish where they started. The [demo code](https://github.com/vanillabp-blueprints/youtube-episode-migrating-to-another-bpms-demo) is on GitHub.
+The VanillaBP project shows the whole approach in the video [Migrating to another BPMS as a configuration change](https://www.youtube.com/watch?v=gLzGIpQrXG8). One Quarkus application holds adapters for Camunda 7, Camunda 8, CIB seven, Operaton and ZenBPM. Each restart sends new orders to the next engine, while older orders finish where they started. The [demo code](https://github.com/vanillabp-blueprints/youtube-episode-migrating-to-another-bpms-demo) is on GitHub. It was written before the adapter's release, so its README still builds the adapter from its sources; use version 2.0.0 from Maven Central and ZenBPM 1.11.0 instead.
 
 ### Camunda 7 or 8 applications without VanillaBP
 
