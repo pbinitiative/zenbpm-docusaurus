@@ -183,6 +183,15 @@ module.exports = {
   themeConfig: {
     // Link-preview image for LinkedIn, Slack, X and search results (1200×630).
     image: 'img/zenbpm-social-card.png',
+    // Site search by Algolia DocSearch. Only the latest docs version is crawled (older
+    // versions and Next carry noindex), so search covers the whole index on every page.
+    // apiKey is Algolia's public search-only key, which is safe to publish.
+    algolia: {
+      appId: 'N5LWSIZMCV',
+      apiKey: 'b566d228450736d2fe0fb81ff1d8e523',
+      indexName: 'ZenBPM Documentation',
+      contextualSearch: false,
+    },
     navbar: {
       // The logo is the ZenBPM UI's: the green dot and the name in Host Grotesk Bold.
       title: 'Documentation',
