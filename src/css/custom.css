@@ -61,3 +61,15 @@ img.bpmn-unsupported {
     display: none;
   }
 }
+
+/* Below 1200px the search box is a magnifier icon only, so it leaves the navbar links their room. */
+@media (max-width: 1199.98px) {
+  .DocSearch-Button {
+    padding: 0 8px;
+  }
+
+  .DocSearch-Button-Placeholder,
+  .DocSearch-Button-Keys {
+    display: none;
+  }
+}
