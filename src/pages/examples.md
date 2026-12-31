@@ -1,6 +1,6 @@
 ---
 title: ZenBPM examples
-description: Runnable ZenBPM examples - the Getting Started projects, the code behind the how-to guides, ready-made BPMN processes with workers, a full showcase application and the VanillaBP adapter examples.
+description: Runnable ZenBPM examples - the code behind the Getting Started chapters and the how-to guides, complete processes and applications, and the VanillaBP adapter examples.
 ---
 
 # Examples
@@ -17,48 +17,42 @@ All stacks in zenbpm-examples use the same ports, so stop one with `docker compo
 
 | You want to | Start with |
 |---|---|
-| Learn ZenBPM step by step | [Getting Started projects](#getting-started) |
-| See the complete code behind a how-to guide | [How-to guide code](#how-to) |
-| Run a finished process and look around in the UI | [Ready-made processes](#processes) |
-| See a whole application built on ZenBPM | [Showcase](#showcase) |
+| Run the code that a page of the docs explains | [Code for the docs](#docs-code) |
+| See ZenBPM run a finished process or application | [Complete examples](#complete-examples) |
 | Write process applications in Java that are not tied to one engine | [VanillaBP adapter examples](#vanillabp) |
 
-## Getting Started projects {#getting-started}
+## Code for the docs {#docs-code}
 
-The projects behind the [Getting Started](/category/getting-started) chapters, one folder per chapter. They share one engine: run `docker compose up -d` in the `getting-started` folder, then follow the chapter.
+Each of these belongs to a page of the documentation: the page explains, the folder holds code you can run.
 
-| Example | What it shows | BPMN elements | Languages |
-|---|---|---|---|
-| [Run the engine](https://github.com/pbinitiative/zenbpm-examples/tree/main/getting-started/01-run-the-engine) | Starting the engine with Docker Compose. Chapter: [Run the engine](/getting-started/run-the-engine). | None | None |
-| [First BPMN process](https://github.com/pbinitiative/zenbpm-examples/tree/main/getting-started/02-first-bpmn-process) | A process deployed over REST and a job worker that completes its task over gRPC. Chapter: [First BPMN process](/getting-started/first-bpmn-process). | Service task | Go, Java |
-| [Orchestrate human tasks](https://github.com/pbinitiative/zenbpm-examples/tree/main/getting-started/03-orchestrate-human-tasks) | A task that waits for a person, with a form, completed over REST. No worker. Chapter: [Orchestrate human tasks](/getting-started/orchestrate-human-tasks). | User task | cURL |
+| Example | Belongs to | What it shows | BPMN elements | Languages |
+|---|---|---|---|---|
+| [Run the engine](https://github.com/pbinitiative/zenbpm-examples/tree/main/getting-started/01-run-the-engine) | Getting Started: [Run the engine](/getting-started/run-the-engine) | Starting the engine with Docker Compose | None | None |
+| [First BPMN process](https://github.com/pbinitiative/zenbpm-examples/tree/main/getting-started/02-first-bpmn-process) | Getting Started: [First BPMN process](/getting-started/first-bpmn-process) | A process deployed over REST and a job worker that completes its task over gRPC | Service task | Go, Java |
+| [Orchestrate human tasks](https://github.com/pbinitiative/zenbpm-examples/tree/main/getting-started/03-orchestrate-human-tasks) | Getting Started: [Orchestrate human tasks](/getting-started/orchestrate-human-tasks) | A task that waits for a person, with a form, completed over REST. No worker. | User task | cURL |
+| [Model, deploy and start](https://github.com/pbinitiative/zenbpm-examples/tree/main/how-to/model-deploy-start) | How-to guides: [Model a process for ZenBPM](pathname:///next/how-to/model-a-process), [Deploy processes and decisions](pathname:///next/how-to/deploy-processes-and-decisions), [Start process instances](pathname:///next/how-to/start-process-instances) | An order-shipping process with job types, mappings and a gateway condition; deploying a process and a decision; starting, archiving and deleting | Service tasks, exclusive gateways | Go, Java |
 
-## How-to guide code {#how-to}
+To run them:
 
-The complete programs behind the how-to guides. The guides show the parts that matter; the folder holds programs you can run. Run `docker compose up -d` in the root of the repository, then the commands in the folder's README.
+- **Getting Started projects** share one engine. Run `docker compose up -d` in the `getting-started` folder, then follow the chapter.
+- **How-to guide code** runs against the engine in the root of the repository. Run `docker compose up -d` there, then the commands in the folder's README.
 
-| Example | What it shows | BPMN elements | Languages |
-|---|---|---|---|
-| [Model, deploy and start](https://github.com/pbinitiative/zenbpm-examples/tree/main/how-to/model-deploy-start) | An order-shipping process with job types, input and output mappings and a gateway condition; deploying a process and a decision; starting instances with variables and a business key; archiving and deleting a process | Service tasks, exclusive gateways | Go, Java |
+The how-to guides are part of the documentation for the next release, so their links open the **Next** version of the docs.
 
-It belongs to three guides: [Model a process for ZenBPM](pathname:///next/how-to/model-a-process), [Deploy processes and decisions](pathname:///next/how-to/deploy-processes-and-decisions) and [Start process instances](pathname:///next/how-to/start-process-instances). The how-to guides are part of the documentation for the next release, so these links open the **Next** version of the docs.
+## Complete examples {#complete-examples}
 
-## Ready-made processes {#processes}
+Finished processes and applications, from the simplest to the largest. Start one, then look around in the UI.
 
-Finished processes with their workers. Run `docker compose up -d` in the [`examples`](https://github.com/pbinitiative/zenbpm-examples/tree/main/examples) folder: it starts the engine and the UI, deploys both processes and runs the workers.
+| Example | What you get | What it shows | BPMN elements | Languages |
+|---|---|---|---|---|
+| [Hello World](https://github.com/pbinitiative/zenbpm-examples/tree/main/examples/processes/01-hello-world) | A process and its worker | An input mapping sets a variable, and a worker logs it | Service task | Go |
+| [Commission Payout](https://github.com/pbinitiative/zenbpm-examples/tree/main/examples/processes/02-commission-payout) | A process with forms and two workers | A request form, a worker that asks OpenAI to pre-check the request, and a manual approval. Needs an OpenAI API key. | User tasks, service tasks, exclusive gateways | Go |
+| [Contract closing and commission settlement](https://github.com/pbinitiative/zenbpm-examples/tree/main/showcases/contract-closing-commission-settlement) | A full application: web frontend, backend, workers and the process | A contract goes from creation through electronic signature to the client, a DMN decision table sets the commission, and a director approves it for some regions | User tasks, send task, business rule task, exclusive gateways | Java, React |
 
-| Example | What it shows | BPMN elements | Languages |
-|---|---|---|---|
-| [Hello World](https://github.com/pbinitiative/zenbpm-examples/tree/main/examples/processes/01-hello-world) | An input mapping sets a variable, and a worker logs it | Service task | Go |
-| [Commission Payout](https://github.com/pbinitiative/zenbpm-examples/tree/main/examples/processes/02-commission-payout) | A request form, a worker that asks OpenAI to pre-check the request, and a manual approval. Needs an OpenAI API key. | User tasks, service tasks, exclusive gateways | Go |
+To run them:
 
-## Showcase {#showcase}
-
-A complete application around one process: a web frontend, a backend, job workers and the process itself. Run `docker compose up -d` in the showcase's folder.
-
-| Example | What it shows | BPMN elements | Languages |
-|---|---|---|---|
-| [Contract closing and commission settlement](https://github.com/pbinitiative/zenbpm-examples/tree/main/showcases/contract-closing-commission-settlement) | A contract goes from creation through electronic signature to the client, a DMN decision table sets the commission, and a director approves it for some regions | User tasks, send task, business rule task, exclusive gateways | Java (backend and workers), React (frontend) |
+- **Hello World and Commission Payout** start together. Run `docker compose up -d` in the [`examples`](https://github.com/pbinitiative/zenbpm-examples/tree/main/examples) folder: it starts the engine and the UI, deploys both processes and runs their workers.
+- **Contract closing and commission settlement** starts on its own. Run `docker compose up -d` in its folder, then open the application at `http://localhost:3000`.
 
 ## VanillaBP adapter examples {#vanillabp}
 
