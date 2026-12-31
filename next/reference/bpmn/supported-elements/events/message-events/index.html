@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.f17a7ca9.css">
-<script src="/assets/js/runtime~main.e1bf060c.js" defer="defer"></script>
-<script src="/assets/js/main.f8aa3506.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a4b56ff8.js" defer="defer"></script>
+<script src="/assets/js/main.4df49a0c.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;"><defs>
@@ -58,8 +58,10 @@
 <li>The engine matches the message to the waiting subscription and applies the payload: <strong>without output mappings, all payload variables are propagated to the instance</strong>; with <code>zenbpm:output</code> mappings, only the mapped ones. See <a href="/next/reference/bpmn/variable-mapping">Variables</a>.</li>
 <li>The token continues along the event&#x27;s outgoing flow — or, for a start event, a new instance begins.</li>
 </ol>
+<p>A message is not kept for later. When no subscription is active for its name and correlation key, the engine refuses the publish with <code>404</code> and the message is lost: an instance that reaches its catching event afterwards does not receive it.</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="message-start-event">Message start event<a href="#message-start-event" class="hash-link" aria-label="Direct link to Message start event" title="Direct link to Message start event">​</a></h4>
 <p>Starts a new process instance whenever a matching message is published. The subscription exists at the process definition level, so no correlation key is involved. Without output mappings, the full message payload becomes the instance&#x27;s initial variables. With <code>zenbpm:output</code> mappings, expressions evaluate against the payload before instance creation and only the mapped values become initial variables; unmapped payload fields are omitted. The start-event token does not evaluate these mappings again. If mapping evaluation fails, the subscription remains available and no instance is created.</p>
+<p>A process with a message start event can also be started without the message, by its key or <code>bpmnProcessId</code> as any other process: the instance then begins at the start event with the variables of the request.</p>
 <p>Each published message is consumed by exactly one subscription: if several deployed processes subscribe to the same message name, one publish creates a single instance, not one per process.</p>
 <p>A message start event inside an <a href="/next/reference/bpmn/supported-elements/activities/event-sub-process">Event sub process</a> works differently: its subscription is created per instance of the containing scope and <strong>does</strong> use a correlation key.</p>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="message-intermediate-catch-event">Message intermediate catch event<a href="#message-intermediate-catch-event" class="hash-link" aria-label="Direct link to Message intermediate catch event" title="Direct link to Message intermediate catch event">​</a></h4>
