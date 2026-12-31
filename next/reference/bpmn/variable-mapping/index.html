@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.f17a7ca9.css">
-<script src="/assets/js/runtime~main.22ebabf4.js" defer="defer"></script>
-<script src="/assets/js/main.967d0858.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a4cee48d.js" defer="defer"></script>
+<script src="/assets/js/main.f8aa3506.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;"><defs>
@@ -47,7 +47,7 @@
 <li>The results stay local to the element. They don&#x27;t change the variables of the process instance; data leaves an element only through <a href="#output-mappings">output mappings</a>.</li>
 </ul>
 <p>What an element does with its local variables depends on its type:</p>
-<table><thead><tr><th>Element type</th><th>Use of the mapped variables</th></tr></thead><tbody><tr><td>Tasks that create a job, such as Service Tasks and User Tasks</td><td>They are the variables of the job. The job doesn&#x27;t receive the other variables of the process instance, so without input mappings a worker gets none of them.</td></tr><tr><td>Business Rule Tasks that call a decision</td><td>They are the input of the decision.</td></tr><tr><td>Call Activities</td><td>The called instance starts with a copy of the parent&#x27;s variables plus the mapped values. See <a href="/next/reference/bpmn/supported-elements/activities/call-activity">Call activity</a>.</td></tr></tbody></table>
+<table><thead><tr><th>Element type</th><th>Use of the mapped variables</th></tr></thead><tbody><tr><td>Tasks that create a job, such as Service Tasks and User Tasks</td><td>They are added to the variables of the job. The job receives a copy of the variables of the process instance together with the mapped ones, so a worker reads both. A mapped variable replaces an instance variable of the same name in the job.</td></tr><tr><td>Business Rule Tasks that call a decision</td><td>They are the input of the decision.</td></tr><tr><td>Call Activities</td><td>The called instance starts with a copy of the parent&#x27;s variables plus the mapped values. See <a href="/next/reference/bpmn/supported-elements/activities/call-activity">Call activity</a>.</td></tr></tbody></table>
 <p>When the input mappings of a task don&#x27;t evaluate, for example because an expression reads a variable that isn&#x27;t there, the engine raises an incident on the element. Resolving the incident evaluates the mappings again with the variables as they are then, and the engine refuses the resolution while they still don&#x27;t evaluate.</p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="output-mappings">Output mappings<a href="#output-mappings" class="hash-link" aria-label="Direct link to Output mappings" title="Direct link to Output mappings">​</a></h2>
 <p>Output mappings control which variables are written from an element&#x27;s local scope back to the parent process scope. ZenBPM uses different default propagation rules for activities and catching events.</p>
