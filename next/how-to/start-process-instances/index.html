@@ -29,7 +29,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.f17a7ca9.css">
-<script src="/assets/js/runtime~main.b59ab38d.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a97fc60e.js" defer="defer"></script>
 <script src="/assets/js/main.3b44e8a2.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -63,9 +63,11 @@
 <p>To run only part of a process, for example when its first steps already happened elsewhere, start the instance at elements of your choice. Here the stock is reserved already, so the instance starts at the shipping task:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#bfc7d5"><span class="token plain">curl -X POST http://localhost:8080/v1/modify/start-process-instance \</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">  -H &quot;Content-Type: application/json&quot; \</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">  -d &#x27;{</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">    &quot;processDefinitionKey&quot;: 4503599627370498,</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">    &quot;startingElementIds&quot;: [&quot;Task_ShipExpress&quot;],</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">    &quot;variables&quot;: {</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">      &quot;order&quot;: { &quot;id&quot;: &quot;1001&quot;, &quot;express&quot;: true },</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">      &quot;reservationId&quot;: &quot;R-1001&quot;</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">    }</span><br></span><span class="token-line" style="color:#bfc7d5"><span class="token plain">  }&#x27;</span><br></span></code></pre></div></div>
 <ul>
-<li>Name the version by its key and the elements by their IDs, which the designer shows under <strong>General</strong>.</li>
+<li><code>processDefinitionKey</code> is the key of the version. The process ID doesn&#x27;t work here.</li>
+<li><code>startingElementIds</code> are the IDs of the elements, which the designer shows under <strong>General</strong>.</li>
 <li>Nothing before these elements runs, so pass the variables they need.</li>
 </ul>
+<p>Reference: <a href="/next/reference/bpmn/bpmn-engine#starting-at-chosen-elements">Starting a process instance at chosen elements</a>.</p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="related">Related<a href="#related" class="hash-link" aria-label="Direct link to Related" title="Direct link to Related">​</a></h2>
 <ul>
 <li><a href="/next/reference/bpmn/bpmn-engine#business-key">Business key</a> in the BPMN engine reference</li>
