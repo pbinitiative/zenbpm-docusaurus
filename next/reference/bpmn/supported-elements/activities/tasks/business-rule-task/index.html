@@ -29,8 +29,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.f17a7ca9.css">
-<script src="/assets/js/runtime~main.7587179a.js" defer="defer"></script>
-<script src="/assets/js/main.3b44e8a2.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.5dc9d2a8.js" defer="defer"></script>
+<script src="/assets/js/main.967d0858.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;"><defs>
@@ -54,7 +54,7 @@
 <p>Execution flow:</p>
 <ol>
 <li>A token arrives at the Business Rule Task and input mappings are evaluated into the task&#x27;s local scope.</li>
-<li>The internal DMN engine looks up the latest deployed version of the decision with the configured <code>decisionId</code> and evaluates it with the local variables as input.</li>
+<li>The internal DMN engine looks up the latest deployed version of the decision with the configured <code>decisionId</code> and evaluates it with the local variables as input. The local variables are the variables of the process instance together with the results of the input mappings, so a decision can read a process variable without an input mapping.</li>
 <li>The decision output is stored in the local variable named by <code>resultVariable</code>.</li>
 <li>Output mappings are applied and the token moves on. <strong>Without output mappings, the decision result is not propagated to the process scope</strong> — map the result variable to keep it.</li>
 <li>If the decision cannot be found or evaluation fails, the task fails.</li>
