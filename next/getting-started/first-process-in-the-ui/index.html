@@ -29,7 +29,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.f17a7ca9.css">
-<script src="/assets/js/runtime~main.5dc9d2a8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.22ebabf4.js" defer="defer"></script>
 <script src="/assets/js/main.967d0858.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -40,17 +40,25 @@
 <p>This chapter runs a process from start to end in your browser, with no code and no API calls. You upload a ready-made process, start an instance, and complete its one job by hand.</p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="before-you-start">Before you start<a href="#before-you-start" class="hash-link" aria-label="Direct link to Before you start" title="Direct link to Before you start">​</a></h2>
 <p>Start the engine together with the web UI, as <a href="/next/getting-started/run-the-engine#optional-ui">Run the engine</a> shows, and open <code>http://localhost:9000</code>. The home page shows two cards, <strong>Processes</strong> and <strong>Decisions</strong>, with the number of definitions and instances in the engine.</p>
+<p><img decoding="async" loading="lazy" alt="The home page of the ZenBPM UI with the Processes and Decisions cards" src="/assets/images/ui-first-0-home-7ca8b8d059f9707bb4d49eda4ef264ef.png" width="2160" height="1200" class="img_ev3q"></p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="step-1-upload">Step 1: Upload the process<a href="#step-1-upload" class="hash-link" aria-label="Direct link to Step 1: Upload the process" title="Direct link to Step 1: Upload the process">​</a></h2>
 <p>The process is <code>first-bpmn-process.bpmn</code>, in the <code>getting-started/02-first-bpmn-process/</code> folder of the examples you cloned. It has one service task, <em>Log Greeting</em>.</p>
 <p>Open <strong>Processes</strong>, choose <strong>Upload BPMN</strong> and pick the file. The UI confirms the deployment, and <strong>First BPMN process</strong> appears in the list of definitions.</p>
+<p><img decoding="async" loading="lazy" alt="The Processes page after the upload, with the process in the list and the confirmation" src="/assets/images/ui-first-1-upload-2ec57ea50dc1fecf8bd2a4d66cdbd659.png" width="2160" height="1200" class="img_ev3q"></p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="step-2-start">Step 2: Start an instance<a href="#step-2-start" class="hash-link" aria-label="Direct link to Step 2: Start an instance" title="Direct link to Step 2: Start an instance">​</a></h2>
-<p>Open the process and choose <strong>Start Instance</strong>. Leave the variables at <code>{}</code> and choose <strong>Start</strong>. Then choose <strong>View Instance</strong> on the confirmation.</p>
+<p>Open the process and choose <strong>Start Instance</strong>. Leave the variables at <code>{}</code> and choose <strong>Start</strong>.</p>
+<p><img decoding="async" loading="lazy" alt="The Start New Instance dialog with empty variables" src="/assets/images/ui-first-2-start-dialog-8ca4eb9809c54924c8a5a30664ed550f.png" width="2160" height="1200" class="img_ev3q"></p>
+<p>Then choose <strong>View Instance</strong> on the confirmation.</p>
+<p><img decoding="async" loading="lazy" alt="The confirmation that the instance was created, with the View Instance link" src="/assets/images/ui-first-2-started-8ba7e926f4f734539b59889276395fb8.png" width="2160" height="1200" class="img_ev3q"></p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="step-3-wait">Step 3: See it wait<a href="#step-3-wait" class="hash-link" aria-label="Direct link to Step 3: See it wait" title="Direct link to Step 3: See it wait">​</a></h2>
 <p>The instance is <strong>Active</strong>, and the diagram marks <em>Log Greeting</em>. The engine has created a job for this task and waits for it to be completed. The <strong>Jobs</strong> tab lists the job, with the type <code>log-worker</code>.</p>
+<p><img decoding="async" loading="lazy" alt="The instance page: the state Active, the task Log Greeting marked in the diagram, and one job in the Jobs tab" src="/assets/images/ui-first-3-waiting-0f987ced16e6a5fad2cb3f8b4aece628.png" width="2160" height="1490" class="img_ev3q"></p>
 <p>In a real application, a job worker completes such jobs: a small program, written by a developer, that subscribes to the job type, does the work and reports the result. The UI can&#x27;t run a worker, so in this chapter you take its place.</p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="step-4-complete">Step 4: Complete the job<a href="#step-4-complete" class="hash-link" aria-label="Direct link to Step 4: Complete the job" title="Direct link to Step 4: Complete the job">​</a></h2>
 <p>Choose <strong>Complete</strong> in the job&#x27;s row. The dialog offers a box for variables to send back. This process needs none, so leave it at <code>{}</code> and choose <strong>Complete</strong>.</p>
+<p><img decoding="async" loading="lazy" alt="The Complete Job dialog with empty variables" src="/assets/images/ui-first-4-complete-dialog-db56f1d0b447e3535ad20ad09708d82b.png" width="2160" height="1200" class="img_ev3q"></p>
 <p>The instance is now <strong>Completed</strong>: it moved from <em>Log Greeting</em> to the end event, as it would have after a worker completed the job.</p>
+<p><img decoding="async" loading="lazy" alt="The instance page with the state Completed and the completed job" src="/assets/images/ui-first-4-completed-1fe2bb67ed45c1b815f1a7ed96397e70.png" width="2160" height="1490" class="img_ev3q"></p>
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="next">Next<a href="#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next">​</a></h2>
 <ul>
 <li><a href="/next/getting-started/human-task-in-the-ui">Complete a human task in the UI</a>: a step that waits for a person, with a form.</li>
