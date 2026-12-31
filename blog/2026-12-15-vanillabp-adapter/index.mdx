@@ -28,6 +28,8 @@ Each of these choices is reasonable on its own. Together, they turn a change of 
 
 For many teams, that bill is now due. Camunda 7 Community Edition reached end of life in October 2025, with 7.24 as its [final release on 14 October 2025](https://forum.camunda.io/t/camunda-7-community-end-of-life-eol-clarification/60208). The Enterprise Edition [receives security patches until April 2030](https://camunda.com/blog/2025/02/camunda-7-enterprise-end-of-life-extension/), which buys time but does not remove the need to move.
 
+CIB seven and Operaton continue the Camunda 7 engine. ZenBPM is a new engine, and [How ZenBPM compares](/compare) sets it next to them.
+
 The way out is to keep business code independent of the engine's API, so that choosing an engine becomes a deployment decision. That is the job VanillaBP was built for.
 
 ## VanillaBP: one API, many engines
@@ -138,10 +140,11 @@ If your application already uses VanillaBP on Camunda 7:
 
 1. **Move to VanillaBP 2.0** if you are still on version 1. The page [Migrating from version 1](https://github.com/vanillabp/adapter-platform-integration/wiki/Migrating-from-version-1) lists what changes, in configuration and in code.
 2. **Add the ZenBPM adapter** next to the Camunda 7 adapter, and enable the transaction outbox.
-3. **Add a ZenBPM version of each model** under `<workflow-module-id>/processes/<adapter-id>`. Typical changes are a `zenbpm:taskDefinition` on every task, no execution or task listeners (the adapter refuses them in a process that your workflow service claims; for Camunda 7 listeners, see [Coming from Camunda 7](/blog/execution-listeners#coming-from-camunda-7)), and gateway conditions rewritten from Camunda 7's JUEL `${…}` syntax to FEEL. Check each model against the [supported elements](/reference/bpmn/supported-elements/); script tasks, signal events and complex gateways, for example, are refused at deployment.
-4. **Put ZenBPM first** in `vanillabp.prioritized-adapters`, and keep the Camunda 7 adapter in the list under its existing id.
-5. **Deploy and let Camunda 7 drain.** New workflows start on ZenBPM, while Camunda 7 keeps serving its running workflows until they end.
-6. **Retire Camunda 7.** Once it holds no running workflows, remove its id, its configuration and its dependency. If VanillaBP warns that its stores still hold work for the removed id, check what it names first. List the id under `vanillabp.retired-adapters` only once you know those are leftovers of ended workflows.
+3. **Add a ZenBPM version of each model** under `<workflow-module-id>/processes/<adapter-id>`. Typical changes are a `zenbpm:taskDefinition` on every task, no execution or task listeners in a process that a workflow service handles (no VanillaBP code would serve the listener's job, so the workflow would wait forever, and the adapter refuses the model; for Camunda 7 listeners, see [Coming from Camunda 7](/blog/execution-listeners#coming-from-camunda-7)), and gateway conditions rewritten from Camunda 7's JUEL `${…}` syntax to FEEL. Check each model against the [supported elements](/reference/bpmn/supported-elements/); script tasks, signal events and complex gateways, for example, are refused at deployment.
+4. **Deploy with ZenBPM second.** List both adapters in `vanillabp.prioritized-adapters`, with Camunda 7 still first. VanillaBP deploys the models to every adapter in the list, so the ZenBPM models are deployed and validated, while every new workflow still starts on Camunda 7. This works as a pre-flight check in production too, not only in a test environment.
+5. **Put ZenBPM first** in `vanillabp.prioritized-adapters`, and keep the Camunda 7 adapter in the list under its existing id.
+6. **Deploy and let Camunda 7 drain.** New workflows start on ZenBPM, while Camunda 7 keeps serving its running workflows until they end. VanillaBP does not move running workflows between engines, so long-running processes can keep Camunda 7 in service for months. Plan for that if your reason to move is the end of Camunda 7 support.
+7. **Retire Camunda 7.** Once it holds no running workflows (Cockpit shows no running instances, or the table `ACT_RU_EXECUTION` is empty), remove its id, its configuration and its dependency. If VanillaBP warns that its stores still hold work for the removed id, check what it names first. List the id under `vanillabp.retired-adapters` only once you know those are leftovers of ended workflows.
 
 Most of step 3 is mechanical. A service task swaps its Camunda 7 expression for a job type, and a condition swaps JUEL for FEEL:
 
@@ -162,7 +165,7 @@ Most of step 3 is mechanical. A service task swaps its Camunda 7 expression for 
 
 In both models, `reserveStock` names the same `@WorkflowTask` method, and the condition reads the same getter of the workflow aggregate, `isAboveApprovalLimit()`. The task comes from the VanillaBP [migration demo](https://github.com/vanillabp-blueprints/youtube-episode-migrating-to-another-bpms-demo), the condition from the adapter's [purchase approval example](https://github.com/pbinitiative/zenbpm-vanillabp-adapter/tree/main/examples/purchase-approval).
 
-During steps 4 and 5, the configuration looks like this:
+During steps 5 and 6, the configuration looks like this:
 
 ```yaml title="application.yaml"
 vanillabp:
@@ -178,11 +181,9 @@ vanillabp:
       type: camunda7
 ```
 
-VanillaBP deploys the models to every adapter in the list. So you can first run this configuration in a test environment with `camunda7` still in first place: the ZenBPM models are deployed and validated, while new workflows keep starting on Camunda 7.
-
 One rule applies throughout: never rename an adapter id while workflows are running. VanillaBP stores the id in its outbox, its delivery log and its cache, so a renamed adapter would know nothing about its own workflows.
 
-The VanillaBP project shows the whole approach in the video [Migrating to another BPMS as a configuration change](https://www.youtube.com/watch?v=gLzGIpQrXG8). One Quarkus application holds adapters for Camunda 7, Camunda 8, CIB seven, Operaton and ZenBPM. Each restart sends new orders to the next engine, while older orders finish where they started. The [demo code](https://github.com/vanillabp-blueprints/youtube-episode-migrating-to-another-bpms-demo) is on GitHub.
+The VanillaBP project shows the whole approach in the video [Migrating to another BPMS as a configuration change](https://www.youtube.com/watch?v=gLzGIpQrXG8). One Quarkus application holds adapters for Camunda 7, Camunda 8, CIB seven, Operaton and ZenBPM. Each restart sends new orders to the next engine, while older orders finish where they started. The [demo code](https://github.com/vanillabp-blueprints/youtube-episode-migrating-to-another-bpms-demo) is on GitHub. It was written before the adapter's release, so its README still builds the adapter from its sources; use version 2.0.0 from Maven Central and ZenBPM 1.11.0 instead.
 
 ### Camunda 7 or 8 applications without VanillaBP
 
