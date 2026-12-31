@@ -55,10 +55,17 @@ img.bpmn-unsupported {
   color: var(--ifm-color-emphasis-700);
 }
 
-/* From the desktop breakpoint up to 1100px the navbar items need the room, so the logo stands alone. */
-@media (min-width: 997px) and (max-width: 1099.98px) {
+/* From the desktop breakpoint up to 1350px the navbar items need the room, so the logo stands alone. */
+@media (min-width: 997px) and (max-width: 1349.98px) {
   .navbar__title {
     display: none;
+  }
+}
+
+/* Just above the desktop breakpoint the items also sit closer together, so the logo keeps its full width. */
+@media (min-width: 997px) and (max-width: 1099.98px) {
+  .navbar {
+    --ifm-navbar-item-padding-horizontal: 0.4rem;
   }
 }
 
