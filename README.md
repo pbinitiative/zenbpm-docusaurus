@@ -19,8 +19,12 @@ the [`docs/` folder of the main zenbpm repository](https://github.com/pbinitiati
 Edit it there - changes merged into the `main` branch of `zenbpm` are synced into
 this repository and deployed automatically.
 
-Blog posts are the one exception: they are written in this repository. See
-[Writing a blog post](#writing-a-blog-post).
+Two kinds of content are the exception and are written in this repository:
+
+- Blog posts. See [Writing a blog post](#writing-a-blog-post).
+- Pages that are the same for every ZenBPM version, in `src/pages/`: Compare, the FAQ and
+  Examples. They are not part of the versioned documentation, so they describe the
+  current release only.
 
 ## Documentation rules
 

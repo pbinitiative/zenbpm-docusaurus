@@ -209,6 +209,11 @@ module.exports = {
           position: 'left',
         },
         {
+          to: '/examples',
+          label: 'Examples',
+          position: 'left',
+        },
+        {
           to: '/compare',
           label: 'Compare',
           position: 'left',
@@ -253,6 +258,7 @@ module.exports = {
           title: 'Docs',
           items: [
             { label: 'Getting started', to: '/category/getting-started' },
+            { label: 'Examples', to: '/examples' },
             { label: 'Compare', to: '/compare' },
             { label: 'FAQ', to: '/faq' },
             { label: 'Release notes', to: '/blog/tags/release' },
